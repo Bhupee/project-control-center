@@ -21,6 +21,7 @@
       <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link{% if request.endpoint == 'dashboard.dashboard' %} active{% endif %}">Dashboard</a>
       <a href="{{ url_for('search.global_search') }}" class="nav-link{% if request.endpoint and request.endpoint.startswith('search.') %} active{% endif %}">Search</a>
       <a href="{{ url_for('tasks.global_tasks') }}" class="nav-link{% if request.endpoint == 'tasks.global_tasks' %} active{% endif %}">All Tasks</a>
+      <a href="{{ url_for('projects.add_project') }}" class="nav-link{% if request.endpoint == 'projects.add_project' %} active{% endif %}">Add Project Registration</a>
     </nav>
     <div class="sidebar-section">
       <div class="sidebar-label">Projects</div>

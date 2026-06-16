@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Add Project Registration — Project Control Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Add Project Registration</h1>
+  <p class="muted">Register a local project folder for read-only inspection. This only stores metadata in SQLite — your project files are never modified.</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<form class="card registration-form" method="post" action="">
+  <div class="form-grid">
+    <label>
+      Project name <span class="required">*</span>
+      <input type="text" name="name" value="{{ form.get('name', '') }}" required placeholder="My Project" />
+    </label>
+
+    <label>
+      Absolute path <span class="required">*</span>
+      <input type="text" name="path" value="{{ form.get('path', '') }}" required class="mono" placeholder="/home/user/projects/my-app" />
+    </label>
+
+    <label>
+      Project type
+      <input type="text" name="project_type" value="{{ form.get('project_type', 'General') }}" list="project-type-options" />
+      <datalist id="project-type-options">
+        {% for pt in project_types %}
+        <option value="{{ pt }}"></option>
+        {% endfor %}
+      </datalist>
+    </label>
+
+    <label class="full-width">
+      Description
+      <textarea name="description" rows="3" placeholder="Optional description">{{ form.get('description', '') }}</textarea>
+    </label>
+
+    <label class="full-width">
+      Tags
+      <input type="text" name="tags" value="{{ form.get('tags', '') }}" placeholder="python, embedded, demo" />
+      <span class="field-hint muted">Comma-separated tags for filtering and search.</span>
+    </label>
+  </div>
+
+  <div class="toolbar mt">
+    <button type="submit" class="btn-primary">Add Project Registration</button>
+    <a class="btn-secondary" href="{{ url_for('dashboard.dashboard') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

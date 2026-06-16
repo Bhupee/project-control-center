@@ -1,6 +1,7 @@
 node_modules/
 registry.json
 !tests/**/registry.json
+data/*.db
 .env
 .env.local
 *.log

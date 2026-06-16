@@ -57,11 +57,14 @@ MAX_FILE_PREVIEW_BYTES = 512 * 1024
 # Supported task markers (order matters for regex alternation)
 TASK_MARKERS = ("TODO", "FIXME", "BUG", "HACK", "NOTE", "REVIEW", "WARNING")
 
-# Registry file location (repo root)
+# Registry file location (repo root) — legacy one-time import only
 REGISTRY_FILE = Path(__file__).resolve().parent.parent / "registry.json"
 
-# Demo fixtures used when project paths are missing on disk
-SAMPLE_REGISTRY_FILE = Path(__file__).resolve().parent / "sample_registry.json"
+# SQLite database
+DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+DB_PATH = DATA_DIR / "project_control_center.db"
+
+# Demo fixtures seeded when DB and registry.json are both empty
 
 # Basenames flagged as important project files during scans
 IMPORTANT_FILES = frozenset({
@@ -94,3 +97,37 @@ LARGE_FILE_THRESHOLD_BYTES = 5 * 1024 * 1024
 
 # Combined task markers that trigger the "many markers" risk warning
 RISK_MARKER_THRESHOLD = 5
+
+# Demo projects seeded when SQLite and registry.json are both empty
+SAMPLE_PROJECTS: list[dict] = [
+    {
+        "id": "todo-app",
+        "name": "TodoApp (React)",
+        "path": "/home/xx/projects/todo-app",
+        "language": "JavaScript",
+        "project_type": "JavaScript",
+        "description": "A full-stack React + Node todo application with authentication.",
+        "tags": ["react", "node", "mongodb"],
+        "registered": "2026-05-10",
+    },
+    {
+        "id": "api-service",
+        "name": "API Service (Node)",
+        "path": "/home/xx/projects/api-service",
+        "language": "TypeScript",
+        "project_type": "TypeScript",
+        "description": "REST API microservice with JWT auth, rate limiting, and OpenAPI docs.",
+        "tags": ["typescript", "express", "postgres"],
+        "registered": "2026-04-22",
+    },
+    {
+        "id": "data-pipeline",
+        "name": "Data Pipeline (Python)",
+        "path": "/home/xx/projects/data-pipeline",
+        "language": "Python",
+        "project_type": "Python",
+        "description": "ETL pipeline for ingesting, transforming and loading sensor data.",
+        "tags": ["python", "pandas", "airflow"],
+        "registered": "2026-03-15",
+    },
+]
