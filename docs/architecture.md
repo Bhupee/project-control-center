@@ -45,8 +45,9 @@ run.py                  Normal entry point
 4. **Scan** — On page load, services walk the filesystem on demand (respecting ignore/protected rules).
 5. **File tree** — `build_file_tree()` returns nested metadata tree at `/projects/{id}/tree`.
 6. **File viewer** — `build_file_preview()` serves read-only previews at `/projects/{id}/file?path=`.
-7. **Git** — Read-only git subprocess calls via `git_service`.
-8. **Tasks** — Regex extraction from safe text files via `task_extraction`.
+7. **Mindmap** — `generate_mindmap_for_project()` builds Mermaid text at `/projects/{id}/mindmap`; exports to `data/exports/mindmaps/`.
+8. **Git** — Read-only git subprocess calls via `git_service`.
+9. **Tasks** — Regex extraction from safe text files via `task_extraction`.
 
 ## Database schema
 
@@ -89,10 +90,10 @@ The original Express SPA lives in `legacy_node_mvp/`. Do not run `npm start` for
 - Protected file patterns block content display
 - Path traversal prevented via `resolve_safe_project_file()` and `is_path_inside_root()`
 - File viewer limited to allowlisted extensions and 1 MB max size
-- Secrets masked in Git URLs, search snippets, and file previews
+- Secrets masked in Git URLs, search snippets, file previews, and mindmap labels
 
 ## Extension points (future)
 
 - `scan_cache` table for persisted scan results
 - Settings UI backed by `settings` table
-- Mindmap / AI integrations (out of scope for MVP)
+- AI integrations (out of scope for MVP)
