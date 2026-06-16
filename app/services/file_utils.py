@@ -2,23 +2,25 @@
 
 from __future__ import annotations
 
+import fnmatch
 from pathlib import Path
 
 from app.config import (
     IGNORED_FOLDERS,
     MAX_FILE_PREVIEW_BYTES,
     PROTECTED_FILES,
+    PROTECTED_PATTERNS,
     SAFE_TEXT_EXTENSIONS,
 )
 
 
 def is_ignored_folder(name: str) -> bool:
     """Return True if a directory entry should be skipped."""
-    return name in IGNORED_FOLDERS or name.startswith(".")
+    return name in IGNORED_FOLDERS
 
 
 def is_protected_file(file_path: Path | str) -> bool:
-    """Return True if the file must not be scanned."""
+    """Return True if the file must not be scanned or previewed."""
     path = Path(file_path)
     name = path.name
     if name in PROTECTED_FILES:
@@ -26,7 +28,18 @@ def is_protected_file(file_path: Path | str) -> bool:
     lower = name.lower()
     if lower.endswith((".pem", ".key", ".p12", ".pfx")):
         return True
+    for pattern in PROTECTED_PATTERNS:
+        if fnmatch.fnmatch(name, pattern):
+            return True
+        if fnmatch.fnmatch(lower, pattern.lower()):
+            return True
     return False
+
+
+def is_important_file(name: str) -> bool:
+    from app.config import IMPORTANT_FILES
+
+    return name in IMPORTANT_FILES or name.lower() == "dockerfile"
 
 
 def has_safe_text_extension(file_path: Path | str) -> bool:

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "partials/tree_node.html" import render_tree_node %}
+
+{% block title %}File Tree — {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>File Tree</h1>
+  <p class="muted">{{ project.name }} · <span class="mono">{{ project.path }}</span></p>
+  <p class="muted">Read-only metadata view. Protected file contents are never displayed.</p>
+</div>
+
+{% if tree_result.path_status != 'accessible' %}
+<div class="card mt">
+  <div class="empty-state">
+    <div class="empty-state-icon">📂</div>
+    <div class="empty-state-text">
+      {% if tree_result.path_status == 'missing' %}
+      Project path does not exist on disk.
+      {% elif tree_result.path_status == 'not a directory' %}
+      Registered path is not a directory.
+      {% else %}
+      Unable to read project path{% if tree_result.error %}: {{ tree_result.error }}{% endif %}.
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Files</div>
+    <div class="stat-value">{{ stats.file_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Folders</div>
+    <div class="stat-value">{{ stats.folder_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Important</div>
+    <div class="stat-value">{{ stats.important_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Protected</div>
+    <div class="stat-value">{{ stats.protected_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Large</div>
+    <div class="stat-value">{{ stats.large_count }}</div>
+  </div>
+</div>
+
+<div class="card mt tree-toolbar">
+  <div class="filter-row">
+    <label class="filter-search">
+      Filter by filename
+      <input type="search" id="tree-search" class="search-input" placeholder="Filter files and folders…" />
+    </label>
+    <label class="checkbox-label tree-filter-check">
+      <input type="checkbox" id="important-only" />
+      Important files only
+    </label>
+  </div>
+</div>
+
+<div class="card mt">
+  <div class="card-title">Project structure</div>
+  <ul class="file-tree" id="file-tree">
+    {% if tree %}
+    {{ render_tree_node(tree) }}
+    {% else %}
+    <li class="muted">No files found.</li>
+    {% endif %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="toolbar mt">
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_detail', project_id=project.id) }}">View Details</a>
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_summary', project_id=project.id) }}">Summary</a>
+</div>
+
+{% if tree_result.path_status == 'accessible' %}
+<script>
+(function () {
+  const searchInput = document.getElementById("tree-search");
+  const importantOnly = document.getElementById("important-only");
+  const nodes = document.querySelectorAll("#file-tree .tree-node");
+
+  function nodeMatches(node) {
+    const q = (searchInput.value || "").trim().toLowerCase();
+    const important = importantOnly.checked;
+    const name = node.dataset.name || "";
+    const isImportant = node.dataset.important === "true";
+    const textOk = !q || name.includes(q);
+    const importantOk = !important || isImportant || node.classList.contains("tree-directory");
+    return textOk && importantOk;
+  }
+
+  function filterTree() {
+    nodes.forEach((node) => {
+      const show = nodeMatches(node);
+      node.style.display = show ? "" : "none";
+    });
+    document.querySelectorAll("#file-tree .tree-dir").forEach((dir) => {
+      const visibleChild = dir.querySelector(".tree-children .tree-node:not([style*='display: none'])");
+      if (visibleChild) dir.open = true;
+    });
+  }
+
+  searchInput.addEventListener("input", filterTree);
+  importantOnly.addEventListener("change", filterTree);
+})();
+</script>
+{% endif %}
+{% endblock %}

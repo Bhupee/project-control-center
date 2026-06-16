@@ -48,6 +48,7 @@ See [docs/architecture.md](docs/architecture.md) for details.
 - **Git status** — read-only branch, clean/dirty, commits, masked remote URLs
 - **Search** — projects, filenames, safe file contents, task text
 - **Project summary** — technology detection, risk indicators, file stats
+- **File tree** — collapsible metadata tree with search and important-files filter
 
 ---
 

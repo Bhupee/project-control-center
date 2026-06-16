@@ -43,8 +43,9 @@ run.py                  Normal entry point
 2. **Legacy import** — On first startup, if DB is empty and `registry.json` exists, projects are imported once.
 3. **Sample seed** — If DB is empty and no `registry.json`, demo projects are seeded from `config.SAMPLE_PROJECTS`.
 4. **Scan** — On page load, services walk the filesystem on demand (respecting ignore/protected rules).
-5. **Git** — Read-only git subprocess calls via `git_service`.
-6. **Tasks** — Regex extraction from safe text files via `task_extraction`.
+5. **File tree** — `build_file_tree()` returns nested metadata tree at `/projects/{id}/tree`.
+6. **Git** — Read-only git subprocess calls via `git_service`.
+7. **Tasks** — Regex extraction from safe text files via `task_extraction`.
 
 ## Database schema
 

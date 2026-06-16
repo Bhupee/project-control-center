@@ -6,9 +6,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from app.config import IMPORTANT_FILES, LARGE_FILE_THRESHOLD_BYTES
-from app.services.file_utils import is_ignored_folder, is_protected_file
+from app.config import LARGE_FILE_THRESHOLD_BYTES
+from app.services.file_utils import is_ignored_folder, is_important_file, is_protected_file
 from app.services.security import is_path_inside_root
+
+TREE_MAX_DEPTH = 16
 
 
 def _format_mtime(path: Path) -> str | None:
@@ -22,13 +24,165 @@ def _format_mtime(path: Path) -> str | None:
 def _file_metadata(file_path: Path, rel_path: str) -> dict[str, Any]:
     stat = file_path.stat()
     name = file_path.name
+    size = stat.st_size
     return {
         "name": name,
         "relative_path": rel_path,
-        "size": stat.st_size,
+        "type": "file",
+        "size": size,
         "modified_at": _format_mtime(file_path),
-        "important": name in IMPORTANT_FILES or name.lower() == "dockerfile",
+        "important": is_important_file(name),
         "protected": is_protected_file(file_path),
+        "large": size > LARGE_FILE_THRESHOLD_BYTES,
+        "symlink": False,
+        "symlink_unsafe": False,
+        "children": [],
+    }
+
+
+def _empty_tree_result(path_status: str, *, path_exists: bool = False, error: str = "") -> dict[str, Any]:
+    return {
+        "path_exists": path_exists,
+        "path_status": path_status,
+        "error": error,
+        "tree": None,
+        "stats": {
+            "file_count": 0,
+            "folder_count": 0,
+            "protected_count": 0,
+            "important_count": 0,
+            "large_count": 0,
+        },
+    }
+
+
+def _build_tree_node(
+    path: Path,
+    rel_path: str,
+    resolved_root: Path,
+    depth: int,
+    stats: dict[str, int],
+) -> dict[str, Any] | None:
+    if depth > TREE_MAX_DEPTH:
+        return None
+
+    if path.is_symlink():
+        try:
+            target = path.resolve()
+            unsafe = not is_path_inside_root(target, resolved_root)
+        except OSError:
+            unsafe = True
+        try:
+            stat = path.lstat()
+        except OSError:
+            return None
+        stats["file_count"] += 1
+        rel = rel_path or path.name
+        return {
+            "name": path.name,
+            "relative_path": rel,
+            "type": "file",
+            "size": stat.st_size,
+            "modified_at": _format_mtime(path),
+            "important": False,
+            "protected": is_protected_file(path),
+            "large": stat.st_size > LARGE_FILE_THRESHOLD_BYTES,
+            "symlink": True,
+            "symlink_unsafe": unsafe,
+            "children": [],
+        }
+
+    if not is_path_inside_root(path, resolved_root):
+        return None
+
+    if path.is_file():
+        try:
+            node = _file_metadata(path, rel_path)
+        except OSError:
+            return None
+        stats["file_count"] += 1
+        if node["important"]:
+            stats["important_count"] += 1
+        if node["protected"]:
+            stats["protected_count"] += 1
+        if node["large"]:
+            stats["large_count"] += 1
+        return node
+
+    if not path.is_dir():
+        return None
+
+    stats["folder_count"] += 1
+    children: list[dict[str, Any]] = []
+    error = ""
+
+    try:
+        entries = sorted(path.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower()))
+    except PermissionError:
+        error = "permission denied"
+        entries = []
+    except OSError as exc:
+        error = str(exc)
+        entries = []
+
+    for entry in entries:
+        name = entry.name
+        if path.is_dir() and is_ignored_folder(name):
+            continue
+        child_rel = f"{rel_path}/{name}" if rel_path else name
+        child = _build_tree_node(entry, child_rel, resolved_root, depth + 1, stats)
+        if child is not None:
+            children.append(child)
+
+    return {
+        "name": path.name if rel_path else resolved_root.name,
+        "relative_path": rel_path,
+        "type": "directory",
+        "size": None,
+        "modified_at": _format_mtime(path),
+        "important": False,
+        "protected": False,
+        "large": False,
+        "symlink": False,
+        "symlink_unsafe": False,
+        "error": error,
+        "children": children,
+    }
+
+
+def build_file_tree(root: Path) -> dict[str, Any]:
+    """
+    Build a nested metadata-only file tree for a project root.
+    Never reads file contents. Does not follow symlinks into targets.
+    """
+    if not root.exists():
+        return _empty_tree_result("missing", error="Project path does not exist.")
+
+    if not root.is_dir():
+        return _empty_tree_result("not a directory", path_exists=True, error="Path is not a directory.")
+
+    try:
+        resolved_root = root.resolve()
+    except OSError as exc:
+        return _empty_tree_result("permission denied", error=str(exc))
+
+    stats = {
+        "file_count": 0,
+        "folder_count": 0,
+        "protected_count": 0,
+        "important_count": 0,
+        "large_count": 0,
+    }
+    tree = _build_tree_node(resolved_root, "", resolved_root, 0, stats)
+    if tree is None:
+        return _empty_tree_result("permission denied", error="Unable to read project root.")
+
+    return {
+        "path_exists": True,
+        "path_status": "accessible",
+        "error": "",
+        "tree": tree,
+        "stats": stats,
     }
 
 

@@ -37,6 +37,7 @@
 </div>
 
 <div class="toolbar mt">
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_tree', project_id=project.id) }}">View File Tree</a>
   <a class="btn-secondary" href="{{ url_for('projects.manage_project', project_id=project.id) }}">Manage Registration Metadata</a>
   <a class="btn-secondary" href="{{ url_for('dashboard.project_summary', project_id=project.id) }}">Project summary</a>
   <a class="btn-secondary" href="{{ url_for('tasks.project_tasks', project_id=project.id) }}">View project tasks</a>

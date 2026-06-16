@@ -4,15 +4,24 @@ from pathlib import Path
 
 # Folders skipped during filesystem walks
 IGNORED_FOLDERS = frozenset({
-    "node_modules",
     ".git",
-    "__pycache__",
+    "node_modules",
     ".venv",
     "venv",
-    "dist",
+    "env",
+    "__pycache__",
     "build",
-    ".next",
+    "dist",
+    ".pio",
+    ".gradle",
+    ".idea",
+    ".vscode",
+    "target",
+    "out",
     "coverage",
+    "vendor",
+    ".next",
+    ".cache",
     ".tox",
     ".mypy_cache",
     ".pytest_cache",
@@ -33,9 +42,30 @@ PROTECTED_FILES = frozenset({
     "id_rsa",
     "id_ed25519",
     "credentials.json",
+    "service-account.json",
     "secrets.json",
     "secrets.yaml",
 })
+
+# fnmatch patterns for protected files (Phase 7 tree viewer)
+PROTECTED_PATTERNS = (
+    ".env",
+    ".env.*",
+    "*.pem",
+    "*.key",
+    "*.p12",
+    "*.pfx",
+    "id_rsa",
+    "id_ed25519",
+    "credentials.json",
+    "service-account.json",
+    "secrets.*",
+    "*secret*",
+    "*password*",
+    "*token*",
+    "*.sqlite",
+    "*.db",
+)
 
 # Extensions considered safe for text preview / task scanning
 SAFE_TEXT_EXTENSIONS = frozenset({

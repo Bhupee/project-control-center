@@ -434,3 +434,107 @@
   background: rgba(248, 81, 73, 0.12);
   color: #f85149;
 }
+
+/* Phase 7 — File tree */
+
+.tree-toolbar {
+  padding: 16px;
+}
+
+.tree-filter-check {
+  align-self: end;
+  padding-bottom: 8px;
+}
+
+.file-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.file-tree ul {
+  list-style: none;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.tree-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.tree-file-row {
+  padding-left: 4px;
+}
+
+.tree-name {
+  word-break: break-word;
+}
+
+.tree-meta {
+  font-size: 12px;
+}
+
+.tree-icon {
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.tree-dir > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.tree-dir > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tree-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tree-protected {
+  background: rgba(248, 81, 73, 0.15);
+  color: #f85149;
+}
+
+.tree-important {
+  background: rgba(88, 166, 255, 0.12);
+  color: #58a6ff;
+}
+
+.tree-large {
+  background: rgba(210, 153, 34, 0.15);
+  color: #d29922;
+}
+
+.tree-symlink {
+  background: rgba(139, 148, 158, 0.15);
+  color: var(--text2);
+}
+
+.tree-error {
+  background: rgba(248, 81, 73, 0.12);
+  color: #f85149;
+}
+
+.search-input {
+  min-width: 240px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+}

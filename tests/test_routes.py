@@ -123,3 +123,15 @@ def test_dashboard_registration_link(client):
     response = client.get("/")
     body = response.get_data(as_text=True)
     assert "Add Project Registration" in body or "projects/add" in body
+
+
+def test_dashboard_tree_link(client, sample_project):
+    response = client.get("/")
+    body = response.get_data(as_text=True)
+    assert "Tree" in body
+
+
+def test_project_detail_tree_link(client, sample_project):
+    response = client.get(f"/projects/{sample_project['id']}")
+    body = response.get_data(as_text=True)
+    assert "View File Tree" in body

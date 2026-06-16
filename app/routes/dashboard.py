@@ -106,3 +106,24 @@ def project_summary(project_id: str):
         summary=summary,
         project_types=list_project_types(projects),
     )
+
+
+@bp.route("/projects/<project_id>/tree")
+def project_tree(project_id: str):
+    from app.services.scanner_service import build_file_tree
+
+    projects = load_registry()
+    project = get_project(projects, project_id)
+    if project is None:
+        abort(404)
+
+    root = Path(project["path"])
+    tree_result = build_file_tree(root)
+    return render_template(
+        "file_tree.html",
+        projects=projects,
+        project=project,
+        tree_result=tree_result,
+        tree=tree_result.get("tree"),
+        stats=tree_result.get("stats", {}),
+    )
