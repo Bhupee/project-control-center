@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{% if preview.name %}{{ preview.name }} — {% endif %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>File Viewer</h1>
+  <p class="muted">{{ project.name }} · <span class="mono">{{ project.path }}</span></p>
+  <p class="muted">Read-only preview. Contents are shown in the browser only.</p>
+</div>
+
+{% if preview.relative_path %}
+<p class="mono muted file-viewer-path">{{ preview.relative_path }}</p>
+{% endif %}
+
+{% if preview.error %}
+<div class="card mt">
+  <div class="empty-state">
+    <div class="empty-state-icon">🔒</div>
+    <div class="empty-state-text">{{ preview.error }}</div>
+    {% if preview.name %}
+    <p class="muted mt-sm">{{ preview.name }}{% if preview.size %} · {{ preview.size }} B{% endif %}</p>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Size</div>
+    <div class="stat-value">{{ preview.size }} B</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Lines</div>
+    <div class="stat-value">{{ preview.line_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Extension</div>
+    <div class="stat-value mono">{{ preview.extension or "—" }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Modified</div>
+    <div class="stat-value file-meta-value">{{ preview.modified_at or "—" }}</div>
+  </div>
+</div>
+
+{% if preview.warning %}
+<div class="flash flash-error mt">{{ preview.warning }}</div>
+{% endif %}
+
+{% if preview.is_markdown and preview.rendered_markdown %}
+<div class="card mt">
+  <div class="card-title">Rendered preview</div>
+  <div class="markdown-preview">{{ preview.rendered_markdown | safe }}</div>
+</div>
+{% endif %}
+
+<div class="card mt">
+  <div class="card-title">{% if preview.is_markdown %}Raw markdown{% else %}File contents{% endif %}</div>
+  <div class="file-preview-wrap">
+    <table class="file-preview">
+      <tbody>
+        {% for line in preview.lines %}
+        <tr>
+          <td class="line-number">{{ line.number }}</td>
+          <td class="line-text mono">{{ line.text }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="toolbar mt">
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_tree', project_id=project.id) }}">Back to tree</a>
+  {% if preview.relative_path %}
+  <button type="button" class="btn-secondary" id="copy-path-btn" data-path="{{ preview.relative_path }}">Copy relative path</button>
+  {% endif %}
+</div>
+
+{% if preview.relative_path %}
+<script>
+(function () {
+  const btn = document.getElementById("copy-path-btn");
+  if (!btn) return;
+  btn.addEventListener("click", function () {
+    const path = btn.dataset.path || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(path).then(function () {
+        btn.textContent = "Copied!";
+        setTimeout(function () { btn.textContent = "Copy relative path"; }, 1500);
+      });
+    } else {
+      window.prompt("Copy relative path:", path);
+    }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

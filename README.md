@@ -49,6 +49,7 @@ See [docs/architecture.md](docs/architecture.md) for details.
 - **Search** — projects, filenames, safe file contents, task text
 - **Project summary** — technology detection, risk indicators, file stats
 - **File tree** — collapsible metadata tree with search and important-files filter
+- **File viewer** — read-only preview for safe text files with line numbers and secret masking
 
 ---
 
@@ -64,6 +65,8 @@ See [docs/architecture.md](docs/architecture.md) for details.
 | GET | `/projects/{id}` | Project detail |
 | GET | `/projects/{id}/git` | Git status |
 | GET | `/projects/{id}/summary` | Project summary |
+| GET | `/projects/{id}/tree` | File tree (metadata only) |
+| GET | `/projects/{id}/file?path=` | Read-only file viewer |
 | GET | `/projects/{id}/tasks` | Project tasks |
 | GET | `/tasks` | All tasks |
 | GET | `/search` | Global search |

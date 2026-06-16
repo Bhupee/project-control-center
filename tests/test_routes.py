@@ -135,3 +135,22 @@ def test_project_detail_tree_link(client, sample_project):
     response = client.get(f"/projects/{sample_project['id']}")
     body = response.get_data(as_text=True)
     assert "View File Tree" in body
+
+
+def test_project_file_route_not_found(client):
+    response = client.get("/projects/unknown-id/file", query_string={"path": "x.txt"})
+    assert response.status_code == 404
+
+
+def test_project_file_route_renders(client, sample_project):
+    response = client.get(
+        f"/projects/{sample_project['id']}/file",
+        query_string={"path": "src/app.py"},
+    )
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "File Viewer" in body
+    for label in ("edit file", "save file", "delete file", "rename file", "download file"):
+        assert label not in body.lower()
+    for tag in (">edit<", ">save<", ">delete<", ">rename<", ">download<"):
+        assert tag not in body.lower()

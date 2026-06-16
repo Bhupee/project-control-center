@@ -8,6 +8,8 @@ from pathlib import Path
 from app.config import (
     IGNORED_FOLDERS,
     MAX_FILE_PREVIEW_BYTES,
+    MAX_FILE_VIEWER_BYTES,
+    PREVIEW_EXTENSIONS,
     PROTECTED_FILES,
     PROTECTED_PATTERNS,
     SAFE_TEXT_EXTENSIONS,
@@ -40,6 +42,30 @@ def is_important_file(name: str) -> bool:
     from app.config import IMPORTANT_FILES
 
     return name in IMPORTANT_FILES or name.lower() == "dockerfile"
+
+
+def has_preview_extension(file_path: Path | str) -> bool:
+    """Return True when the file extension is allowed for the file viewer."""
+    return Path(file_path).suffix.lower() in PREVIEW_EXTENSIONS
+
+
+def is_previewable_metadata(
+    file_path: Path | str,
+    size: int,
+    *,
+    protected: bool = False,
+    symlink_unsafe: bool = False,
+) -> bool:
+    """Tree-level preview check without reading file contents."""
+    if protected or symlink_unsafe:
+        return False
+    if is_protected_file(file_path):
+        return False
+    if not has_preview_extension(file_path):
+        return False
+    if size > MAX_FILE_VIEWER_BYTES:
+        return False
+    return True
 
 
 def has_safe_text_extension(file_path: Path | str) -> bool:

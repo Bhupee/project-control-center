@@ -84,6 +84,16 @@ SAFE_TEXT_EXTENSIONS = frozenset({
 # Maximum file size (bytes) to read for task extraction
 MAX_FILE_PREVIEW_BYTES = 512 * 1024
 
+# Extensions allowed in the read-only file viewer (Phase 8)
+PREVIEW_EXTENSIONS = frozenset({
+    ".md", ".txt", ".py", ".cpp", ".c", ".h", ".hpp", ".ino",
+    ".js", ".ts", ".html", ".css", ".json", ".yaml", ".yml",
+    ".toml", ".ini", ".sh", ".kt", ".java", ".xml", ".csv",
+})
+
+# Maximum file size (bytes) for the secure file viewer preview
+MAX_FILE_VIEWER_BYTES = 1024 * 1024
+
 # Supported task markers (order matters for regex alternation)
 TASK_MARKERS = ("TODO", "FIXME", "BUG", "HACK", "NOTE", "REVIEW", "WARNING")
 
