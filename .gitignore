@@ -1,9 +1,53 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Database
+data/project_control_center.db
+data/*.db
+
+# Exports (mindmaps saved by users — not tracked)
+data/exports/
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node (legacy)
 node_modules/
-registry.json
-.env
-.env.local
-*.log
-npm-debug.log*
+
+# OS
 .DS_Store
-.vscode/
+*.swp
+*.swo
+Thumbs.db
+
+# IDE
 .idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Secrets (never commit these)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+service-account.json

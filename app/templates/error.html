@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Error {{ status_code }} · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="error-page">
+  <div class="error-code">{{ status_code }}</div>
+  <div class="error-message">{{ message }}</div>
+  <a href="/" class="btn btn-primary mt">← Back to Dashboard</a>
+</div>
+{% endblock %}

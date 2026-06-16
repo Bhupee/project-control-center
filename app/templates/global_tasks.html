@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ page_title }}</h1>
+  {% if project %}
+  <a href="/projects/{{ project.id }}" class="btn btn-secondary">← Back</a>
+  {% endif %}
+</div>
+
+<!-- Filters -->
+<div class="filter-bar">
+  <form method="get" action="{{ '/projects/' + project.id|string + '/tasks' if project else '/tasks' }}" class="filter-form">
+    {% if all_projects %}
+    <select name="project_id" onchange="this.form.submit()">
+      <option value="">All Projects</option>
+      {% for p in all_projects %}
+      <option value="{{ p.id }}" {{ 'selected' if selected_project_id == p.id else '' }}>{{ p.name }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+
+    {% if project_types %}
+    <select name="project_type" onchange="this.form.submit()">
+      <option value="">All Types</option>
+      {% for pt in project_types %}
+      <option value="{{ pt }}" {{ 'selected' if selected_project_type == pt else '' }}>{{ pt }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+
+    <select name="marker" onchange="this.form.submit()">
+      <option value="">All Markers</option>
+      {% for m in ['TODO','FIXME','BUG','HACK','NOTE','REVIEW','WARNING'] %}
+      <option value="{{ m }}" {{ 'selected' if selected_marker == m else '' }}>{{ m }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="priority" onchange="this.form.submit()">
+      <option value="">All Priorities</option>
+      {% for p in ['High','Medium','Normal','Low'] %}
+      <option value="{{ p }}" {{ 'selected' if selected_priority == p else '' }}>{{ p }}</option>
+      {% endfor %}
+    </select>
+
+    <input type="text" name="search" value="{{ search_query or '' }}"
+           placeholder="Search tasks…" class="search-input" />
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{{ '/projects/' + project.id|string + '/tasks' if project else '/tasks' }}"
+       class="btn btn-secondary">Clear</a>
+  </form>
+</div>
+
+<div class="muted small mb-1">{{ tasks | length }} task{{ 's' if tasks | length != 1 else '' }} found</div>
+
+{% if not tasks %}
+<div class="empty-state small">
+  <p>No tasks found matching the current filters.</p>
+</div>
+{% else %}
+<div class="table-scroll">
+<table class="data-table tasks-table">
+  <thead>
+    <tr>
+      {% if not project %}<th>Project</th>{% endif %}
+      <th>Marker</th>
+      <th>Priority</th>
+      <th>File</th>
+      <th>Line</th>
+      <th>Description</th>
+      <th>Modified</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for task in tasks %}
+    <tr>
+      {% if not project %}
+      <td><a href="/projects/{{ task.project_id }}">{{ task.project_name }}</a></td>
+      {% endif %}
+      <td>
+        <span class="badge marker-{{ task.marker.lower() }}">{{ task.marker }}</span>
+      </td>
+      <td>
+        <span class="badge priority-{{ task.priority.lower() }}">{{ task.priority }}</span>
+      </td>
+      <td class="small">
+        <a href="/projects/{{ task.project_id }}/file?path={{ task.file_path | urlencode }}">
+          {{ task.file_path }}
+        </a>
+      </td>
+      <td class="muted small">{{ task.line_number }}</td>
+      <td class="task-text">{{ task.text }}</td>
+      <td class="muted small">{{ task.modified_at or '—' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

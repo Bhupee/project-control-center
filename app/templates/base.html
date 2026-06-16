@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ app_title }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="topnav-brand" href="/">⬡ {{ app_title }}</a>
+  <div class="topnav-links">
+    <a href="/">Dashboard</a>
+    <a href="/projects/add">+ Add Project</a>
+    <a href="/tasks">Tasks</a>
+    <a href="/search">Search</a>
+    <a href="/settings">Settings</a>
+  </div>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Toggle menu">☰</button>
+</nav>
+
+<div class="nav-mobile-menu hidden" id="nav-mobile-menu">
+  <a href="/">Dashboard</a>
+  <a href="/projects/add">+ Add Project</a>
+  <a href="/tasks">Tasks</a>
+  <a href="/search">Search</a>
+  <a href="/settings">Settings</a>
+</div>
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>{{ app_title }} · MVP · Read-Only · Local Use Only</span>
+</footer>
+
+<script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

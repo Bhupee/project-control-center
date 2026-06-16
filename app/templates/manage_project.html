@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Manage Registration · {{ project.name }} · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Manage Project Registration Metadata</h1>
+  <a href="/projects/{{ project.id }}" class="btn btn-secondary">← Back to Project</a>
+</div>
+
+<div class="info-box">
+  🔒 Only metadata stored in the app database is changed here.
+  <strong>No project files, folders, or Git data are modified.</strong>
+</div>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+{% if success %}
+<div class="alert alert-ok">{{ success }}</div>
+{% endif %}
+
+<div class="card">
+  <form action="/projects/{{ project.id }}/manage" method="post" class="form-layout">
+
+    <div class="form-group">
+      <label for="name">Display Name</label>
+      <input type="text" id="name" name="name" value="{{ project.name }}" required />
+    </div>
+
+    <div class="form-group">
+      <label for="project_type">Project Type</label>
+      <select id="project_type" name="project_type">
+        {% for pt in project_types %}
+        <option value="{{ pt }}" {{ 'selected' if project.project_type == pt else '' }}>{{ pt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3">{{ project.description }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="tags">Tags <span class="hint-inline">(comma-separated)</span></label>
+      <input type="text" id="tags" name="tags" value="{{ project.tags }}" />
+    </div>
+
+    <div class="form-group">
+      <label>
+        <input type="checkbox" name="is_active" value="on"
+               {{ 'checked' if project.is_active else '' }} />
+        Active (shown on dashboard)
+      </label>
+    </div>
+
+    <div class="form-row-readonly">
+      <strong>Path (read-only):</strong>
+      <code>{{ project.path }}</code>
+    </div>
+
+    <div class="form-actions">
+      <a href="/projects/{{ project.id }}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Save Metadata</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

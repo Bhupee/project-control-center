@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}File Tree · {{ project.name }} · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>File Tree</h1>
+    <div class="meta-row">
+      <a href="/projects/{{ project.id }}">{{ project.name }}</a>
+      <span class="muted"> · {{ scan.file_count }} files, {{ scan.folder_count }} folders</span>
+    </div>
+  </div>
+  <a href="/projects/{{ project.id }}" class="btn btn-secondary">← Back</a>
+</div>
+
+{% if not path_exists %}
+<div class="alert alert-warn">
+  ⚠️ Project path does not exist on disk.
+</div>
+{% endif %}
+
+<div class="toolbar">
+  <input id="tree-filter" class="search-input" placeholder="Filter files and folders…"
+         oninput="filterTree(this.value)" />
+  <label class="toggle-label">
+    <input type="checkbox" id="important-only" onchange="toggleImportant(this.checked)" />
+    Important files only
+  </label>
+  <label class="toggle-label">
+    <input type="checkbox" id="hide-protected" onchange="toggleProtected(this.checked)" />
+    Hide protected
+  </label>
+</div>
+
+<div id="tree-root" class="tree-container">
+  {% if scan.tree and scan.tree.children %}
+    {% with node=scan.tree, project_id=project.id, depth=0 %}
+      {% include "partials/tree_node.html" %}
+    {% endwith %}
+  {% elif path_exists %}
+    <p class="muted">Empty directory.</p>
+  {% else %}
+    <p class="muted">Path not accessible.</p>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTree(query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll('.tree-file').forEach(el => {
+    const name = el.dataset.name || '';
+    el.style.display = (!q || name.toLowerCase().includes(q)) ? '' : 'none';
+  });
+  document.querySelectorAll('.tree-dir').forEach(el => {
+    // Show dirs if any child is visible
+    const visible = Array.from(el.querySelectorAll('.tree-file'))
+      .some(c => c.style.display !== 'none');
+    el.style.display = (!q || visible) ? '' : 'none';
+  });
+}
+
+function toggleImportant(on) {
+  document.querySelectorAll('.tree-file').forEach(el => {
+    if (on && !el.classList.contains('important')) el.style.display = 'none';
+    else el.style.display = '';
+  });
+}
+
+function toggleProtected(on) {
+  document.querySelectorAll('.tree-file.protected').forEach(el => {
+    el.style.display = on ? 'none' : '';
+  });
+}
+</script>
+{% endblock %}

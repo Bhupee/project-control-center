@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Mindmap · {{ project.name }} · {{ app_title }}{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Project Mindmap</h1>
+    <div class="meta-row">
+      <a href="/projects/{{ project.id }}">{{ project.name }}</a>
+    </div>
+  </div>
+  <div class="page-header-actions">
+    <a href="/projects/{{ project.id }}" class="btn btn-secondary">← Back</a>
+    <button class="btn btn-secondary" onclick="copyMindmap()">Copy Source</button>
+    <form action="/projects/{{ project.id }}/mindmap/export" method="post" style="display:inline">
+      <button type="submit" class="btn btn-primary">Export .mmd</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Mindmap Preview</div>
+  <div class="mindmap-wrapper">
+    <div class="mermaid" id="mindmap-render">{{ mindmap_src }}</div>
+  </div>
+</div>
+
+<div class="card mt">
+  <div class="card-title">Mermaid Source</div>
+  <pre class="code-block" id="mindmap-source">{{ mindmap_src | e }}</pre>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+  function copyMindmap() {
+    const src = document.getElementById('mindmap-source').innerText;
+    navigator.clipboard.writeText(src).then(
+      () => showToast('Mermaid source copied!'),
+      () => { /* fallback */ }
+    );
+  }
+</script>
+{% endblock %}

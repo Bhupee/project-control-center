@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Add Project · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Add Project</h1>
+  <a href="/" class="btn btn-secondary">← Dashboard</a>
+</div>
+
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <form action="/projects/add" method="post" class="form-layout">
+    <div class="form-group">
+      <label for="name">Project Name <span class="required">*</span></label>
+      <input type="text" id="name" name="name" required
+             value="{{ form_data.get('name', '') }}"
+             placeholder="My Awesome Project" />
+    </div>
+
+    <div class="form-group">
+      <label for="path">Project Path <span class="required">*</span></label>
+      <input type="text" id="path" name="path" required
+             value="{{ form_data.get('path', '') }}"
+             placeholder="/home/user/projects/my-project" />
+      <small class="hint">Full absolute path to the project folder on this machine.</small>
+    </div>
+
+    <div class="form-group">
+      <label for="project_type">Project Type</label>
+      <select id="project_type" name="project_type">
+        {% for pt in project_types %}
+        <option value="{{ pt }}" {{ 'selected' if form_data.get('project_type') == pt else '' }}>{{ pt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" rows="3"
+                placeholder="Short description of this project…">{{ form_data.get('description', '') }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="tags">Tags <span class="hint-inline">(comma-separated)</span></label>
+      <input type="text" id="tags" name="tags"
+             value="{{ form_data.get('tags', '') }}"
+             placeholder="python, fastapi, rest, api" />
+    </div>
+
+    <div class="info-box">
+      ℹ️ If the path does not exist yet, the project is saved and you can add files later.
+      Sample projects use paths inside <code>sample_projects/</code>.
+    </div>
+
+    <div class="form-actions">
+      <a href="/" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Register Project</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

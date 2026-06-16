@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{{ file_info.name }} · {{ project.name }} · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ file_info.name or rel_path }}</h1>
+    <div class="meta-row">
+      <a href="/projects/{{ project.id }}">{{ project.name }}</a>
+      <span class="muted"> · {{ rel_path }}</span>
+    </div>
+  </div>
+  <a href="/projects/{{ project.id }}/tree" class="btn btn-secondary">← Tree</a>
+</div>
+
+<!-- File metadata -->
+<div class="card file-meta-card">
+  <dl class="dl-inline">
+    {% if file_info.size %}
+      <dt>Size</dt><dd>{{ file_info.size | filesizeformat }}</dd>
+    {% endif %}
+    {% if file_info.modified %}
+      <dt>Modified</dt><dd>{{ file_info.modified }}</dd>
+    {% endif %}
+    {% if file_info.extension %}
+      <dt>Type</dt><dd>{{ file_info.extension }}</dd>
+    {% endif %}
+    <dt>Path</dt>
+    <dd>
+      <code>{{ rel_path }}</code>
+      <button class="btn btn-sm" onclick="copyToClipboard('{{ rel_path }}')">Copy Path</button>
+    </dd>
+  </dl>
+</div>
+
+{% if file_info.error %}
+<div class="alert alert-error">{{ file_info.error }}</div>
+{% endif %}
+
+{% if file_info.warning %}
+<div class="alert {% if file_info.is_protected %}alert-protected{% else %}alert-warn{% endif %}">
+  {% if file_info.is_protected %}🔒{% else %}⚠️{% endif %}
+  {{ file_info.warning }}
+</div>
+{% endif %}
+
+{% if file_info.content is not none %}
+  {% if file_info.is_markdown %}
+  <div class="card mt">
+    <div class="card-title-row">
+      <span class="card-title">Markdown Preview</span>
+      <button class="btn btn-sm" onclick="toggleRaw()">Show Raw</button>
+    </div>
+    <div id="md-preview" class="markdown-preview">{{ file_info.content | markdown | safe }}</div>
+    <pre id="md-raw" class="code-block hidden"><code>{{ file_info.content | e }}</code></pre>
+  </div>
+  {% else %}
+  <div class="card mt">
+    <div class="card-title-row">
+      <span class="card-title">File Content</span>
+      <button class="btn btn-sm" onclick="copyToClipboard(document.getElementById('file-content').innerText)">Copy</button>
+    </div>
+    <pre class="code-block" id="file-content"><code>{{ file_info.content | e }}</code></pre>
+  </div>
+  {% endif %}
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleRaw() {
+  const preview = document.getElementById('md-preview');
+  const raw = document.getElementById('md-raw');
+  if (raw.classList.contains('hidden')) {
+    raw.classList.remove('hidden');
+    preview.classList.add('hidden');
+  } else {
+    raw.classList.add('hidden');
+    preview.classList.remove('hidden');
+  }
+}
+</script>
+{% endblock %}

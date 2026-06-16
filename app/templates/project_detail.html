@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ project.name }}</h1>
+    <div class="meta-row">
+      <span class="badge badge-type">{{ project.project_type }}</span>
+      {% if project.tags %}
+        {% for tag in project.tags.split(',') %}
+          {% if tag.strip() %}<span class="badge badge-tag">{{ tag.strip() }}</span>{% endif %}
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="page-header-actions">
+    <a href="/projects/{{ project.id }}/manage" class="btn btn-secondary">Manage Registration</a>
+    <form action="/projects/{{ project.id }}/rescan" method="post" style="display:inline">
+      <button type="submit" class="btn btn-secondary">Rescan</button>
+    </form>
+  </div>
+</div>
+
+{% if not path_exists %}
+<div class="alert alert-warn">
+  ⚠️ Path <code>{{ project.path }}</code> does not exist on disk.
+  Project metadata is stored but filesystem features are unavailable.
+</div>
+{% endif %}
+
+<div class="detail-grid">
+  <!-- Metadata card -->
+  <div class="card">
+    <div class="card-title">Project Info</div>
+    <dl class="dl-list">
+      <dt>Path</dt>
+      <dd><code>{{ project.path }}</code></dd>
+
+      <dt>Description</dt>
+      <dd>{{ project.description or '—' }}</dd>
+
+      <dt>Created</dt>
+      <dd>{{ project.created_at.strftime('%Y-%m-%d') }}</dd>
+
+      {% if project.last_scanned_at %}
+      <dt>Last Scanned</dt>
+      <dd>{{ project.last_scanned_at.strftime('%Y-%m-%d %H:%M') }}</dd>
+      {% endif %}
+    </dl>
+  </div>
+
+  <!-- Git status card -->
+  <div class="card">
+    <div class="card-title">Git Status</div>
+    {% if git.is_git_repo %}
+      <dl class="dl-list">
+        <dt>Branch</dt>
+        <dd><code>{{ git.branch }}</code></dd>
+
+        <dt>Working Tree</dt>
+        <dd>
+          {% if git.is_clean %}
+            <span class="badge badge-ok">clean</span>
+          {% else %}
+            <span class="badge badge-warn">dirty</span>
+            ({{ git.modified_count }} modified, {{ git.untracked_count }} untracked)
+          {% endif %}
+        </dd>
+
+        {% if git.ahead or git.behind %}
+        <dt>Ahead / Behind</dt>
+        <dd>↑{{ git.ahead }} / ↓{{ git.behind }}</dd>
+        {% endif %}
+
+        {% if git.latest_hash %}
+        <dt>Latest Commit</dt>
+        <dd>
+          <code>{{ git.latest_hash }}</code>
+          {{ git.latest_message[:60] }}
+          <span class="muted small">{{ git.latest_date }}</span>
+        </dd>
+        {% endif %}
+
+        {% if git.remote_url %}
+        <dt>Remote</dt>
+        <dd><code class="small">{{ git.remote_url }}</code></dd>
+        {% endif %}
+      </dl>
+    {% else %}
+      <p class="muted">{{ git.error or 'Not a Git repository.' }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Stats card -->
+  <div class="card">
+    <div class="card-title">Scan Stats</div>
+    <dl class="dl-list">
+      <dt>Files</dt><dd>{{ scan.file_count }}</dd>
+      <dt>Folders</dt><dd>{{ scan.folder_count }}</dd>
+      <dt>TODOs</dt>
+      <dd>
+        {% if todo_count %}<span class="badge badge-todo">{{ todo_count }}</span>{% else %}0{% endif %}
+      </dd>
+      <dt>FIXME</dt>
+      <dd>
+        {% if fixme_count %}<span class="badge badge-warn">{{ fixme_count }}</span>{% else %}0{% endif %}
+      </dd>
+      <dt>BUG</dt>
+      <dd>
+        {% if bug_count %}<span class="badge badge-bug">{{ bug_count }}</span>{% else %}0{% endif %}
+      </dd>
+    </dl>
+  </div>
+</div>
+
+<!-- Quick navigation -->
+<div class="action-bar">
+  <a href="/projects/{{ project.id }}/tree" class="btn btn-primary">📁 File Tree</a>
+  <a href="/projects/{{ project.id }}/tasks" class="btn btn-primary">✅ Tasks ({{ task_total }})</a>
+  <a href="/projects/{{ project.id }}/summary" class="btn btn-primary">📊 Summary</a>
+  <a href="/projects/{{ project.id }}/mindmap" class="btn btn-primary">🗺️ Mindmap</a>
+  <a href="/search?q={{ project.name|urlencode }}" class="btn btn-secondary">🔍 Search</a>
+</div>
+
+<!-- Important files -->
+{% if scan.important_files %}
+<div class="card mt">
+  <div class="card-title">Key Files</div>
+  <ul class="file-list">
+    {% for f in scan.important_files %}
+    <li>
+      <a href="/projects/{{ project.id }}/file?path={{ f|urlencode }}">
+        📄 {{ f }}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- Recent files -->
+{% if scan.recent_files %}
+<div class="card mt">
+  <div class="card-title">Recently Modified</div>
+  <ul class="file-list">
+    {% for f in scan.recent_files[:5] %}
+    <li>
+      <a href="/projects/{{ project.id }}/file?path={{ f.path|urlencode }}">
+        📄 {{ f.path }}
+      </a>
+      <span class="muted small">{{ f.modified_ts | int | timestamp_to_date if f.modified_ts else '' }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Search · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Search</h1>
+</div>
+
+<form action="/search" method="get" class="search-form">
+  <div class="search-bar">
+    <input type="text" name="q" value="{{ query or '' }}"
+           placeholder="Search filenames, contents, tasks…"
+           class="search-input-large" autofocus />
+    <button type="submit" class="btn btn-primary">Search</button>
+  </div>
+  <div class="search-hint muted small">
+    Searches project names, filenames, and safe text file contents.
+    Protected files and ignored folders are excluded.
+  </div>
+</form>
+
+{% if query %}
+<div class="muted small mb-1">
+  {{ results | length }} result{{ 's' if results | length != 1 else '' }} for
+  <strong>{{ query }}</strong>
+  {% if results | length == 200 %} (limited to 200){% endif %}
+</div>
+{% endif %}
+
+{% if query and not results %}
+<div class="empty-state small">
+  <p>No results found for <strong>{{ query }}</strong>.</p>
+</div>
+{% endif %}
+
+{% if results %}
+<div class="table-scroll">
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>Project</th>
+      <th>Type</th>
+      <th>File / Match</th>
+      <th>Line</th>
+      <th>Snippet</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in results %}
+    <tr>
+      <td><a href="/projects/{{ r.project_id }}">{{ r.project_name }}</a></td>
+      <td>
+        <span class="badge badge-type">{{ r.match_type }}</span>
+      </td>
+      <td class="small">
+        <a href="/projects/{{ r.project_id }}/file?path={{ r.file_path | urlencode }}">
+          {{ r.file_path }}
+        </a>
+      </td>
+      <td class="muted small">{{ r.line_number or '—' }}</td>
+      <td class="task-text small">{{ r.snippet }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Summary · {{ project.name }} · {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Project Summary</h1>
+    <div class="meta-row">
+      <a href="/projects/{{ project.id }}">{{ project.name }}</a>
+    </div>
+  </div>
+  <a href="/projects/{{ project.id }}" class="btn btn-secondary">← Back</a>
+</div>
+
+{% if not summary.exists %}
+<div class="alert alert-warn">
+  ⚠️ Project path not accessible. Summary based on registered metadata only.
+</div>
+{% endif %}
+
+<!-- Stats row -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.file_count }}</div>
+    <div class="stat-label">Files</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.folder_count }}</div>
+    <div class="stat-label">Folders</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ '{:,}'.format(summary.loc_estimate) }}</div>
+    <div class="stat-label">~Lines of Code</div>
+  </div>
+  <div class="stat-card stat-todo">
+    <div class="stat-value">{{ summary.todo_count }}</div>
+    <div class="stat-label">TODOs</div>
+  </div>
+  <div class="stat-card stat-warn">
+    <div class="stat-value">{{ summary.fixme_count }}</div>
+    <div class="stat-label">FIXMEs</div>
+  </div>
+  <div class="stat-card stat-bug">
+    <div class="stat-value">{{ summary.bug_count }}</div>
+    <div class="stat-label">BUGs</div>
+  </div>
+</div>
+
+<div class="summary-grid">
+  <!-- Tech detection -->
+  <div class="card">
+    <div class="card-title">Technologies Detected</div>
+    {% if summary.technologies %}
+    <ul class="tech-list">
+      {% for tech in summary.technologies %}
+        <li><span class="badge badge-tech">{{ tech }}</span></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="muted">None detected.</p>
+    {% endif %}
+  </div>
+
+  <!-- Risk indicators -->
+  <div class="card">
+    <div class="card-title">Risk Indicators</div>
+    {% if summary.risk_indicators %}
+    <ul class="risk-list">
+      {% for risk in summary.risk_indicators %}
+        <li class="risk-item">⚠️ {{ risk }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+      <p class="ok-text">✅ No risk indicators detected.</p>
+    {% endif %}
+  </div>
+
+  <!-- Setup / Test commands -->
+  <div class="card">
+    <div class="card-title">Setup & Test Commands</div>
+    {% if summary.setup_commands %}
+    <div class="card-section-label">Setup</div>
+    <ul class="cmd-list">
+      {% for cmd in summary.setup_commands %}
+        <li><code>{{ cmd }}</code></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if summary.test_commands %}
+    <div class="card-section-label mt-half">Test</div>
+    <ul class="cmd-list">
+      {% for cmd in summary.test_commands %}
+        <li><code>{{ cmd }}</code></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if not summary.setup_commands and not summary.test_commands %}
+      <p class="muted">None detected.</p>
+    {% endif %}
+  </div>
+
+  <!-- Deploy files -->
+  {% if summary.deploy_files %}
+  <div class="card">
+    <div class="card-title">Deployment Files</div>
+    <ul class="file-list">
+      {% for f in summary.deploy_files %}
+        <li>📦 {{ f }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+
+<!-- README summary -->
+{% if summary.readme_summary %}
+<div class="card mt">
+  <div class="card-title">README Summary</div>
+  <p>{{ summary.readme_summary }}</p>
+</div>
+{% endif %}
+
+<!-- Important files -->
+{% if summary.important_files %}
+<div class="card mt">
+  <div class="card-title">Key Files</div>
+  <ul class="file-list">
+    {% for f in summary.important_files %}
+    <li>
+      <a href="/projects/{{ project.id }}/file?path={{ f | urlencode }}">⭐ {{ f }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- Recent files -->
+{% if summary.recent_files %}
+<div class="card mt">
+  <div class="card-title">Recently Modified</div>
+  <ul class="file-list">
+    {% for f in summary.recent_files[:8] %}
+    <li>
+      <a href="/projects/{{ project.id }}/file?path={{ f.path | urlencode }}">📄 {{ f.path }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<!-- Actions -->
+<div class="action-bar mt">
+  <a href="/projects/{{ project.id }}/tasks" class="btn btn-primary">View All Tasks</a>
+  <a href="/projects/{{ project.id }}/mindmap" class="btn btn-primary">View Mindmap</a>
+  <a href="/projects/{{ project.id }}/tree" class="btn btn-secondary">File Tree</a>
+</div>
+
+{% endblock %}

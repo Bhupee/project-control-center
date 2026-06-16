@@ -1,0 +1,36 @@
+{% if node.is_dir %}
+<details class="tree-dir" open="{{ 'open' if depth < 2 else '' }}" data-name="{{ node.name }}">
+  <summary class="tree-dir-label">
+    📁 {{ node.name }}
+    <span class="muted small">({{ node.children | length }})</span>
+  </summary>
+  <div class="tree-children">
+    {% for child in node.children %}
+      {% with node=child, project_id=project_id, depth=depth+1 %}
+        {% include "partials/tree_node.html" %}
+      {% endwith %}
+    {% endfor %}
+  </div>
+</details>
+{% else %}
+<div class="tree-file {{ 'important' if node.is_important else '' }} {{ 'protected' if node.is_protected else '' }}"
+     data-name="{{ node.name }}">
+  {% if node.is_protected %}
+    <span class="tree-file-icon">🔒</span>
+    <span class="tree-file-name protected-name" title="Protected file — content hidden for safety">
+      {{ node.name }}
+    </span>
+    <span class="badge badge-warn small">protected</span>
+  {% else %}
+    <span class="tree-file-icon">{{ '⭐' if node.is_important else '📄' }}</span>
+    <a href="/projects/{{ project_id }}/file?path={{ node.relative_path | urlencode }}"
+       class="tree-file-link {{ 'important-link' if node.is_important else '' }}">
+      {{ node.name }}
+    </a>
+  {% endif %}
+  <span class="muted small tree-meta">
+    {% if node.size %} {{ node.size | filesizeformat }}{% endif %}
+    {% if node.modified %} · {{ node.modified }}{% endif %}
+  </span>
+</div>
+{% endif %}
