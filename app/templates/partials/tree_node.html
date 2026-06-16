@@ -1,0 +1,49 @@
+{% macro render_tree_node(node) %}
+<li class="tree-node tree-{{ node.type }}"
+    data-name="{{ node.name|lower }}"
+    data-important="{{ 'true' if node.important else 'false' }}"
+    data-protected="{{ 'true' if node.protected else 'false' }}"
+    data-large="{{ 'true' if node.large else 'false' }}">
+  {% if node.type == 'directory' %}
+  <details class="tree-dir" open>
+    <summary class="tree-row">
+      <span class="tree-icon">📁</span>
+      <span class="tree-name">{{ node.name or project.name }}</span>
+      {% if node.error %}
+      <span class="tree-badge tree-error">{{ node.error }}</span>
+      {% endif %}
+    </summary>
+    {% if node.children %}
+    <ul class="tree-children">
+      {% for child in node.children %}
+      {{ render_tree_node(child) }}
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </details>
+  {% else %}
+  <div class="tree-row tree-file-row">
+    <span class="tree-icon">{% if node.symlink %}🔗{% else %}📄{% endif %}</span>
+    <span class="tree-name mono">{{ node.name }}</span>
+    <span class="tree-meta muted">
+      {% if node.size is not none %}{{ node.size }} B{% endif %}
+      {% if node.modified_at %} · {{ node.modified_at }}{% endif %}
+    </span>
+    {% if node.protected %}
+    <span class="tree-badge tree-protected">protected</span>
+    {% endif %}
+    {% if node.important %}
+    <span class="tree-badge tree-important">important</span>
+    {% endif %}
+    {% if node.large %}
+    <span class="tree-badge tree-large">large</span>
+    {% endif %}
+    {% if node.symlink_unsafe %}
+    <span class="tree-badge tree-error">unsafe symlink</span>
+    {% elif node.symlink %}
+    <span class="tree-badge tree-symlink">symlink</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</li>
+{% endmacro %}
