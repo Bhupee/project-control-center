@@ -358,3 +358,79 @@
 .summary-risks .card-title {
   color: #d29922;
 }
+
+/* Phase 6.5 — Registration forms */
+
+.registration-form {
+  padding: 20px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text2);
+}
+
+.form-grid label.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-grid input[type="text"],
+.form-grid textarea {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+}
+
+.form-grid textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+
+.checkbox-label {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  color: var(--text) !important;
+}
+
+.field-hint {
+  font-size: 12px;
+}
+
+.required {
+  color: #f85149;
+}
+
+.flash-messages {
+  margin-bottom: 16px;
+}
+
+.flash {
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.flash-success {
+  background: rgba(63, 185, 80, 0.12);
+  color: #3fb950;
+}
+
+.flash-error {
+  background: rgba(248, 81, 73, 0.12);
+  color: #f85149;
+}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Project Registration Metadata — {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Manage Project Registration Metadata</h1>
+  <p class="muted">Update display metadata stored in SQLite. The project folder at <span class="mono">{{ project.path }}</span> is never modified.</p>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-messages">
+    {% for category, message in messages %}
+    <div class="flash flash-{{ category }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<form class="card registration-form" method="post" action="">
+  <div class="form-grid">
+    <label>
+      Display name <span class="required">*</span>
+      <input type="text" name="name" value="{{ form.name }}" required />
+    </label>
+
+    <label>
+      Project type
+      <input type="text" name="project_type" value="{{ form.project_type }}" list="project-type-options" />
+      <datalist id="project-type-options">
+        {% for pt in project_types %}
+        <option value="{{ pt }}"></option>
+        {% endfor %}
+      </datalist>
+    </label>
+
+    <label class="full-width">
+      Registered path <span class="muted">(read-only)</span>
+      <input type="text" value="{{ project.path }}" class="mono" disabled />
+    </label>
+
+    <label class="full-width">
+      Description
+      <textarea name="description" rows="3">{{ form.description }}</textarea>
+    </label>
+
+    <label class="full-width">
+      Tags
+      <input type="text" name="tags" value="{{ form.tags }}" placeholder="python, demo" />
+    </label>
+
+    <label class="checkbox-label">
+      <input type="checkbox" name="is_active"{% if form.is_active %} checked{% endif %} />
+      Active (include in dashboard, search, and scans)
+    </label>
+  </div>
+
+  <div class="toolbar mt">
+    <button type="submit" class="btn-primary">Save Registration Metadata</button>
+    <a class="btn-secondary" href="{{ url_for('dashboard.project_detail', project_id=project.id) }}">View Details</a>
+  </div>
+</form>
+{% endblock %}

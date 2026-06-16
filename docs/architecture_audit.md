@@ -1,5 +1,7 @@
 # Architecture Audit — Pre-Phase 7
 
+> **Update (Phase 6.5):** SQLite migration complete. See [phase6_5_report.md](phase6_5_report.md) and [architecture.md](architecture.md). Items below describe the pre-6.5 state for historical reference.
+
 **Date:** 2026-06-16  
 **Branch reviewed:** `cursor/phase-6-project-summary-4830`  
 **Scope:** Compare the current codebase against the original/target specification before Phase 7.
