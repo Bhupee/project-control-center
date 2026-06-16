@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/git_status.html" import git_detail %}
 
 {% block title %}{{ project.name }} — Project Control Center{% endblock %}
 
@@ -30,8 +31,16 @@
   </div>
 </div>
 
+<div class="card mt">
+  <div class="card-title">Git Status</div>
+  {{ git_detail(git) }}
+</div>
+
 <div class="toolbar mt">
   <a class="btn-secondary" href="{{ url_for('tasks.project_tasks', project_id=project.id) }}">View project tasks</a>
   <a class="btn-secondary" href="{{ url_for('tasks.global_tasks') }}">All tasks</a>
+  {% if git.is_git_repo %}
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_git', project_id=project.id) }}">Full git view</a>
+  {% endif %}
 </div>
 {% endblock %}

@@ -178,3 +178,86 @@
 .toolbar.mt {
   margin-top: 16px;
 }
+
+/* Phase 4 — Git status */
+
+.git-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.git-clean {
+  background: rgba(63, 185, 80, 0.15);
+  color: #3fb950;
+}
+
+.git-dirty {
+  background: rgba(210, 153, 34, 0.15);
+  color: #d29922;
+}
+
+.git-none {
+  background: rgba(139, 148, 158, 0.12);
+  color: var(--text2);
+}
+
+.git-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.git-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.git-label {
+  min-width: 110px;
+  color: var(--text2);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.git-section-title {
+  font-size: 12px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.git-commit-list,
+.git-file-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.git-commit-list li,
+.git-file-list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+}
+
+.git-hash,
+.git-state {
+  color: var(--accent);
+}
+
+.git-error {
+  font-size: 13px;
+}

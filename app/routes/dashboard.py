@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from flask import Blueprint, abort, render_template
 
-from app.config import TASK_MARKERS
 from app.registry import get_project, list_project_types, load_registry
+from app.services.git_service import get_git_status
 from app.services.task_extraction import count_markers, extract_tasks_for_project
 
 bp = Blueprint("dashboard", __name__)
@@ -28,13 +30,24 @@ def _dashboard_counts(tasks) -> dict[str, int]:
     }
 
 
+def _git_status_for_project(project: dict) -> dict:
+    return get_git_status(Path(project["path"]))
+
+
+def _projects_with_git(projects: list[dict]) -> list[dict]:
+    enriched = []
+    for project in projects:
+        enriched.append({**project, "git": _git_status_for_project(project)})
+    return enriched
+
+
 @bp.route("/")
 def dashboard():
     projects, tasks = _collect_all_tasks()
     counts = _dashboard_counts(tasks)
     return render_template(
         "dashboard.html",
-        projects=projects,
+        projects=_projects_with_git(projects),
         counts=counts,
         total_tasks=len(tasks),
     )
@@ -49,11 +62,29 @@ def project_detail(project_id: str):
 
     tasks = extract_tasks_for_project(project)
     counts = _dashboard_counts(tasks)
+    git = _git_status_for_project(project)
     return render_template(
         "project_detail.html",
         projects=projects,
         project=project,
+        git=git,
         counts=counts,
         total_tasks=len(tasks),
         project_types=list_project_types(projects),
+    )
+
+
+@bp.route("/projects/<project_id>/git")
+def project_git(project_id: str):
+    projects = load_registry()
+    project = get_project(projects, project_id)
+    if project is None:
+        abort(404)
+
+    git = _git_status_for_project(project)
+    return render_template(
+        "project_git.html",
+        projects=projects,
+        project=project,
+        git=git,
     )

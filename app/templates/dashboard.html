@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% from "partials/git_status.html" import git_badge %}
 
 {% block title %}Dashboard — Project Control Center{% endblock %}
 
 {% block content %}
 <div class="page-header">
   <h1>Dashboard</h1>
-  <p class="muted">Task marker overview across all registered projects.</p>
+  <p class="muted">Task marker and git status overview across all registered projects.</p>
 </div>
 
 <div class="stats-grid">
@@ -35,17 +36,48 @@
       <tr>
         <th>Project</th>
         <th>Type</th>
-        <th>Path</th>
+        <th>Git</th>
+        <th>Branch</th>
+        <th>Status</th>
+        <th>Changes</th>
+        <th>Latest commit</th>
         <th></th>
       </tr>
     </thead>
     <tbody>
       {% for p in projects %}
+      {% set git = p.git %}
       <tr>
         <td><a href="{{ url_for('dashboard.project_detail', project_id=p.id) }}">{{ p.name }}</a></td>
         <td>{{ p.project_type or p.language }}</td>
-        <td class="mono muted">{{ p.path }}</td>
-        <td><a href="{{ url_for('tasks.project_tasks', project_id=p.id) }}">View tasks</a></td>
+        <td>{% if git.is_git_repo %}Yes{% else %}No{% endif %}</td>
+        <td class="mono">{% if git.is_git_repo %}{{ git.branch or "—" }}{% else %}—{% endif %}</td>
+        <td>{% if git.is_git_repo %}{{ git_badge(git) }}{% else %}<span class="muted">—</span>{% endif %}</td>
+        <td>
+          {% if git.is_git_repo %}
+            {% if git.modified_count or git.untracked_count %}
+            {{ git.modified_count }}M / {{ git.untracked_count }}U
+            {% if git.ahead or git.behind %}
+            <span class="muted">
+              ({% if git.ahead %}↑{{ git.ahead }}{% endif %}{% if git.ahead and git.behind %} {% endif %}{% if git.behind %}↓{{ git.behind }}{% endif %})
+            </span>
+            {% endif %}
+            {% else %}
+            <span class="muted">none</span>
+            {% endif %}
+          {% else %}
+          <span class="muted">—</span>
+          {% endif %}
+        </td>
+        <td class="mono muted">
+          {% if git.latest_hash %}{{ git.latest_hash }}{% else %}—{% endif %}
+        </td>
+        <td>
+          <a href="{{ url_for('tasks.project_tasks', project_id=p.id) }}">Tasks</a>
+          {% if git.is_git_repo %}
+          · <a href="{{ url_for('dashboard.project_git', project_id=p.id) }}">Git</a>
+          {% endif %}
+        </td>
       </tr>
       {% endfor %}
     </tbody>
