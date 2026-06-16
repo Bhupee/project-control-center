@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — Project Control Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ page_title }}</h1>
+  {% if scope == 'project' %}
+  <p class="muted">Tasks found in <span class="mono">{{ project.path }}</span></p>
+  {% else %}
+  <p class="muted">Task markers across all registered projects with accessible paths.</p>
+  {% endif %}
+</div>
+
+<form class="task-filters card" method="get" action="">
+  <div class="filter-row">
+    {% if scope == 'global' %}
+    <label>
+      Project
+      <select name="project">
+        <option value="">All projects</option>
+        {% for p in projects %}
+        <option value="{{ p.id }}"{% if filters.project_id == p.id %} selected{% endif %}>{{ p.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endif %}
+
+    <label>
+      Project type
+      <select name="project_type">
+        <option value="">All types</option>
+        {% for pt in project_types %}
+        <option value="{{ pt }}"{% if filters.project_type == pt %} selected{% endif %}>{{ pt }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Marker
+      <select name="marker">
+        <option value="">All markers</option>
+        {% for m in markers %}
+        <option value="{{ m }}"{% if filters.marker == m %} selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Priority
+      <select name="priority">
+        <option value="">All priorities</option>
+        {% for pr in priorities %}
+        <option value="{{ pr }}"{% if filters.priority == pr %} selected{% endif %}>{{ pr }}</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label class="filter-search">
+      Search text
+      <input type="search" name="q" value="{{ filters.search or '' }}" placeholder="Filter task text, file, project…" />
+    </label>
+
+    <button type="submit" class="btn-primary">Apply filters</button>
+  </div>
+</form>
+
+<div class="card mt">
+  <div class="card-title">{{ tasks|length }} task{{ 's' if tasks|length != 1 else '' }}</div>
+
+  {% if tasks %}
+  <table class="tasks-table">
+    <thead>
+      <tr>
+        {% if scope == 'global' %}<th>Project</th>{% endif %}
+        <th>Marker</th>
+        <th>Priority</th>
+        <th>File</th>
+        <th>Line</th>
+        <th>Task</th>
+        <th>Modified</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        {% if scope == 'global' %}<td>{{ task.project }}</td>{% endif %}
+        <td><span class="todo-type-badge {{ task.marker }}">{{ task.marker }}</span></td>
+        <td><span class="priority-badge priority-{{ task.priority|lower }}">{{ task.priority }}</span></td>
+        <td class="mono">{{ task.file_path }}</td>
+        <td>{{ task.line }}</td>
+        <td>{{ task.text }}</td>
+        <td class="muted">{{ task.modified }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">✅</div>
+    <div class="empty-state-text">No tasks found for the current filters.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
