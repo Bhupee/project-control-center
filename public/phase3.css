@@ -1,0 +1,263 @@
+/* Phase 3 layout additions — read-only task pages */
+
+.phase3-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.phase3-layout #sidebar {
+  width: 260px;
+  flex-shrink: 0;
+}
+
+.phase3-main {
+  flex: 1;
+  padding: 28px 32px;
+  overflow: auto;
+}
+
+.logo-text {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.sidebar-nav {
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-link {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: var(--bg3);
+  color: var(--text);
+}
+
+.project-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--text2);
+  font-size: 13px;
+}
+
+.project-item:hover,
+.project-item.active {
+  background: var(--bg3);
+  color: var(--text);
+}
+
+.project-item-type {
+  font-size: 11px;
+}
+
+.page-header h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.page-header .muted {
+  margin: 0 0 4px;
+}
+
+.task-filters {
+  padding: 16px;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+}
+
+.filter-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.filter-row select,
+.filter-row input[type="search"] {
+  min-width: 140px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+}
+
+.filter-search input {
+  min-width: 220px;
+}
+
+.tasks-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tasks-table th,
+.tasks-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.tasks-table th {
+  color: var(--text2);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tasks-table a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.tasks-table a:hover {
+  text-decoration: underline;
+}
+
+.priority-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.priority-high {
+  background: rgba(248, 81, 73, 0.15);
+  color: #f85149;
+}
+
+.priority-medium {
+  background: rgba(210, 153, 34, 0.15);
+  color: #d29922;
+}
+
+.priority-low {
+  background: rgba(88, 166, 255, 0.12);
+  color: #58a6ff;
+}
+
+.priority-normal {
+  background: rgba(139, 148, 158, 0.12);
+  color: var(--text2);
+}
+
+.accent-blue { color: #58a6ff; }
+.accent-orange { color: #d29922; }
+.accent-red { color: #f85149; }
+
+.toolbar.mt {
+  margin-top: 16px;
+}
+
+/* Phase 4 — Git status */
+
+.git-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.git-clean {
+  background: rgba(63, 185, 80, 0.15);
+  color: #3fb950;
+}
+
+.git-dirty {
+  background: rgba(210, 153, 34, 0.15);
+  color: #d29922;
+}
+
+.git-none {
+  background: rgba(139, 148, 158, 0.12);
+  color: var(--text2);
+}
+
+.git-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.git-summary-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.git-label {
+  min-width: 110px;
+  color: var(--text2);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.git-section-title {
+  font-size: 12px;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 8px;
+}
+
+.git-commit-list,
+.git-file-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.git-commit-list li,
+.git-file-list li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+}
+
+.git-hash,
+.git-state {
+  color: var(--accent);
+}
+
+.git-error {
+  font-size: 13px;
+}

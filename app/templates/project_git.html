@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "partials/git_status.html" import git_detail %}
+
+{% block title %}Git — {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Git Status</h1>
+  <p class="muted">{{ project.name }}</p>
+  <p class="mono muted">{{ project.path }}</p>
+</div>
+
+<div class="card mt">
+  <div class="card-title">Repository</div>
+  {{ git_detail(git) }}
+</div>
+
+<div class="toolbar mt">
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_detail', project_id=project.id) }}">Back to project</a>
+  <a class="btn-secondary" href="{{ url_for('tasks.project_tasks', project_id=project.id) }}">View tasks</a>
+</div>
+{% endblock %}

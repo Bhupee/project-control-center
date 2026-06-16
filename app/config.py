@@ -1,0 +1,64 @@
+"""Application configuration for file scanning and task extraction."""
+
+from pathlib import Path
+
+# Folders skipped during filesystem walks
+IGNORED_FOLDERS = frozenset({
+    "node_modules",
+    ".git",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "dist",
+    "build",
+    ".next",
+    "coverage",
+    ".tox",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".eggs",
+})
+
+# Basenames that must never be scanned (secrets, locks, registry)
+PROTECTED_FILES = frozenset({
+    ".env",
+    ".env.local",
+    ".env.production",
+    "registry.json",
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "poetry.lock",
+    "Pipfile.lock",
+    "id_rsa",
+    "id_ed25519",
+    "credentials.json",
+    "secrets.json",
+    "secrets.yaml",
+})
+
+# Extensions considered safe for text preview / task scanning
+SAFE_TEXT_EXTENSIONS = frozenset({
+    ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs",
+    ".py", ".pyw", ".pyi",
+    ".go", ".java", ".rb", ".rs", ".c", ".cpp", ".h", ".hpp", ".cs",
+    ".php", ".swift", ".kt", ".kts", ".scala", ".clj", ".ex", ".exs",
+    ".sh", ".bash", ".zsh", ".fish",
+    ".html", ".htm", ".css", ".scss", ".sass", ".less",
+    ".json", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".conf",
+    ".md", ".markdown", ".txt", ".rst", ".adoc",
+    ".sql", ".graphql", ".vue", ".svelte",
+    ".dockerfile",
+})
+
+# Maximum file size (bytes) to read for task extraction
+MAX_FILE_PREVIEW_BYTES = 512 * 1024
+
+# Supported task markers (order matters for regex alternation)
+TASK_MARKERS = ("TODO", "FIXME", "BUG", "HACK", "NOTE", "REVIEW", "WARNING")
+
+# Registry file location (repo root)
+REGISTRY_FILE = Path(__file__).resolve().parent.parent / "registry.json"
+
+# Demo fixtures used when project paths are missing on disk
+SAMPLE_REGISTRY_FILE = Path(__file__).resolve().parent / "sample_registry.json"

@@ -1,5 +1,6 @@
 node_modules/
 registry.json
+!tests/**/registry.json
 .env
 .env.local
 *.log
@@ -7,3 +8,8 @@ npm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/

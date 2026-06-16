@@ -1,0 +1,100 @@
+{% macro git_badge(git) %}
+{% if git.is_git_repo %}
+  {% if git.is_clean %}
+  <span class="git-badge git-clean">clean</span>
+  {% else %}
+  <span class="git-badge git-dirty">dirty</span>
+  {% endif %}
+{% else %}
+  <span class="git-badge git-none">no git</span>
+{% endif %}
+{% endmacro %}
+
+{% macro git_summary(git) %}
+{% if git.error and not git.is_git_repo %}
+<p class="muted git-error">{{ git.error }}</p>
+{% elif git.is_git_repo %}
+<div class="git-summary">
+  <div class="git-summary-row">
+    <span class="git-label">Branch</span>
+    <span class="mono">{{ git.branch or "—" }}</span>
+  </div>
+  <div class="git-summary-row">
+    <span class="git-label">Status</span>
+    <span>{{ git_badge(git) }}</span>
+  </div>
+  {% if git.modified_count or git.untracked_count %}
+  <div class="git-summary-row">
+    <span class="git-label">Changes</span>
+    <span>{{ git.modified_count }} modified, {{ git.untracked_count }} untracked</span>
+  </div>
+  {% endif %}
+  {% if git.ahead or git.behind %}
+  <div class="git-summary-row">
+    <span class="git-label">Sync</span>
+    <span>
+      {% if git.ahead %}↑ {{ git.ahead }} ahead{% endif %}
+      {% if git.ahead and git.behind %} · {% endif %}
+      {% if git.behind %}↓ {{ git.behind }} behind{% endif %}
+    </span>
+  </div>
+  {% endif %}
+  {% if git.latest_hash %}
+  <div class="git-summary-row">
+    <span class="git-label">Latest commit</span>
+    <span class="mono">{{ git.latest_hash }}</span>
+    <span class="muted">{{ git.latest_message }}</span>
+    {% if git.latest_date %}<span class="muted">({{ git.latest_date }})</span>{% endif %}
+  </div>
+  {% endif %}
+  {% if git.remote_url %}
+  <div class="git-summary-row">
+    <span class="git-label">Remote</span>
+    <span class="mono muted">{{ git.remote_url }}</span>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<p class="muted">Not a git repository.</p>
+{% endif %}
+{% endmacro %}
+
+{% macro git_detail(git) %}
+{% if git.error and not git.is_git_repo %}
+<p class="muted git-error">{{ git.error }}</p>
+{% elif git.is_git_repo %}
+<div class="git-detail">
+  {{ git_summary(git) }}
+
+  {% if git.recent_commits %}
+  <div class="git-section mt">
+    <div class="git-section-title">Recent commits</div>
+    <ul class="git-commit-list">
+      {% for commit in git.recent_commits %}
+      <li>
+        <span class="mono git-hash">{{ commit.hash }}</span>
+        <span>{{ commit.message }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if git.status_lines %}
+  <div class="git-section mt">
+    <div class="git-section-title">Working tree changes</div>
+    <ul class="git-file-list">
+      {% for item in git.status_lines %}
+      <li>
+        <span class="mono git-state">{{ item.state }}</span>
+        <span class="mono">{{ item.file }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+<p class="muted">Not a git repository.</p>
+{% endif %}
+{% endmacro %}
