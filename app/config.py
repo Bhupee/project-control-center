@@ -62,3 +62,35 @@ REGISTRY_FILE = Path(__file__).resolve().parent.parent / "registry.json"
 
 # Demo fixtures used when project paths are missing on disk
 SAMPLE_REGISTRY_FILE = Path(__file__).resolve().parent / "sample_registry.json"
+
+# Basenames flagged as important project files during scans
+IMPORTANT_FILES = frozenset({
+    "README.md",
+    "readme.md",
+    "requirements.txt",
+    "pyproject.toml",
+    "platformio.ini",
+    "Dockerfile",
+    "docker-compose.yml",
+    "docker-compose.yaml",
+    "AndroidManifest.xml",
+    "package.json",
+    "build.gradle",
+    "settings.gradle",
+    "setup.py",
+    "Makefile",
+    "config.yaml",
+    "config.yml",
+    "config.ini",
+    "config.json",
+    "config.toml",
+    "config.cfg",
+    "config.conf",
+    ".env.example",
+})
+
+# File size threshold (bytes) for large-file risk indicators
+LARGE_FILE_THRESHOLD_BYTES = 5 * 1024 * 1024
+
+# Combined task markers that trigger the "many markers" risk warning
+RISK_MARKER_THRESHOLD = 5

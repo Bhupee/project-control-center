@@ -8,6 +8,7 @@ from flask import Blueprint, abort, render_template
 
 from app.registry import get_project, list_project_types, load_registry
 from app.services.git_service import get_git_status
+from app.services.summary_service import generate_summary_for_project
 from app.services.task_extraction import count_markers, extract_tasks_for_project
 
 bp = Blueprint("dashboard", __name__)
@@ -87,4 +88,21 @@ def project_git(project_id: str):
         projects=projects,
         project=project,
         git=git,
+    )
+
+
+@bp.route("/projects/<project_id>/summary")
+def project_summary(project_id: str):
+    projects = load_registry()
+    project = get_project(projects, project_id)
+    if project is None:
+        abort(404)
+
+    summary = generate_summary_for_project(project)
+    return render_template(
+        "project_summary.html",
+        projects=projects,
+        project=project,
+        summary=summary,
+        project_types=list_project_types(projects),
     )

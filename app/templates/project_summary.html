@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% from "partials/git_status.html" import git_badge %}
+
+{% block title %}Summary — {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Project Summary</h1>
+  <p class="muted">{{ summary.project_name }} · {{ summary.project_type }}</p>
+  <p class="mono muted">{{ summary.path }}</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">Path status</div>
+    <div class="stat-value summary-stat">{{ summary.path_status }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Files</div>
+    <div class="stat-value">{{ summary.file_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Folders</div>
+    <div class="stat-value">{{ summary.folder_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Important files</div>
+    <div class="stat-value">{{ summary.important_file_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Protected files</div>
+    <div class="stat-value">{{ summary.protected_file_count }}</div>
+  </div>
+</div>
+
+<div class="summary-grid mt">
+  <div class="card">
+    <div class="card-title">Git status</div>
+    {% if summary.git.is_git_repo %}
+    <div class="git-summary">
+      <div class="git-summary-row">
+        <span class="git-label">Branch</span>
+        <span class="mono">{{ summary.git.branch or "—" }}</span>
+      </div>
+      <div class="git-summary-row">
+        <span class="git-label">State</span>
+        <span>{{ git_badge(summary.git) }}</span>
+      </div>
+      {% if summary.git.modified_count or summary.git.untracked_count %}
+      <div class="git-summary-row">
+        <span class="git-label">Changes</span>
+        <span>{{ summary.git.modified_count }} modified, {{ summary.git.untracked_count }} untracked</span>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="muted">{{ summary.git.error or "Not a git repository." }}</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-title">Task markers</div>
+    <dl class="summary-meta">
+      <div><dt>TODO</dt><dd>{{ summary.todo_count }}</dd></div>
+      <div><dt>FIXME</dt><dd>{{ summary.fixme_count }}</dd></div>
+      <div><dt>BUG</dt><dd>{{ summary.bug_count }}</dd></div>
+      <div><dt>HACK</dt><dd>{{ summary.hack_count }}</dd></div>
+    </dl>
+  </div>
+</div>
+
+<div class="card mt">
+  <div class="card-title">Technologies detected</div>
+  {% if summary.technologies %}
+  <ul class="summary-tag-list">
+    {% for tech in summary.technologies %}
+    <li><span class="search-type-badge">{{ tech }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No technologies detected from project files.</p>
+  {% endif %}
+</div>
+
+{% if summary.important_files %}
+<div class="card mt">
+  <div class="card-title">Important files</div>
+  <table class="tasks-table">
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>Size</th>
+        <th>Modified</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in summary.important_files %}
+      <tr>
+        <td class="mono">{{ item.relative_path }}</td>
+        <td>{{ item.size }} B</td>
+        <td class="muted">{{ item.modified_at or "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if summary.protected_file_count %}
+<div class="card mt">
+  <div class="card-title">Protected files (metadata only)</div>
+  <p class="muted summary-note">Protected file contents are never displayed.</p>
+  <table class="tasks-table">
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>Size</th>
+        <th>Modified</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in summary.protected_files %}
+      <tr>
+        <td class="mono">{{ item.relative_path }}</td>
+        <td>{{ item.size }} B</td>
+        <td class="muted">{{ item.modified_at or "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if summary.recent_files %}
+<div class="card mt">
+  <div class="card-title">Recently modified files</div>
+  <table class="tasks-table">
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>Size</th>
+        <th>Modified</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in summary.recent_files %}
+      <tr>
+        <td class="mono">{{ item.relative_path }}</td>
+        <td>{{ item.size }} B</td>
+        <td class="muted">{{ item.modified_at or "—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if summary.risk_indicators %}
+<div class="card mt summary-risks">
+  <div class="card-title">Risk indicators</div>
+  <ul class="risk-list">
+    {% for risk in summary.risk_indicators %}
+    <li>{{ risk }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="toolbar mt">
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_detail', project_id=project.id) }}">Project detail</a>
+  <a class="btn-secondary" href="{{ url_for('tasks.project_tasks', project_id=project.id) }}">Tasks</a>
+  <a class="btn-secondary" href="{{ url_for('search.project_search', project_id=project.id) }}">Search</a>
+</div>
+{% endblock %}
