@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Optional
 
 from ..config import settings
+from .patterns import is_important, is_protected
 
 # Directories that are never descended into
 _IGNORE: frozenset[str] = frozenset([
@@ -29,6 +30,12 @@ _IGNORE: frozenset[str] = frozenset([
     ".eggs",
     ".cache",
     ".ruff_cache",
+    ".pio",
+    ".gradle",
+    ".idea",
+    ".vscode",
+    "target",
+    "vendor",
 ])
 
 
@@ -76,7 +83,14 @@ def scan_tree(
             return None
         _counters["files"] += 1
         _counters["size"] += stat.st_size
-        return {"name": name, "type": "file", "size": stat.st_size}
+        return {
+            "name": name,
+            "type": "file",
+            "size": stat.st_size,
+            "modified": stat.st_mtime,
+            "important": is_important(name),
+            "protected": is_protected(name),
+        }
 
     if not root.is_dir():
         return None
@@ -86,7 +100,7 @@ def scan_tree(
     try:
         raw_entries = list(root.iterdir())
     except (PermissionError, OSError):
-        return {"name": name, "type": "dir", "children": []}
+        return {"name": name, "type": "dir", "children": [], "modified": stat.st_mtime}
 
     # Directories first, then files; each group alphabetically
     raw_entries.sort(key=lambda e: (e.is_file(), e.name.lower()))
@@ -101,7 +115,7 @@ def scan_tree(
         if child is not None:
             children.append(child)
 
-    return {"name": name, "type": "dir", "children": children}
+    return {"name": name, "type": "dir", "children": children, "modified": stat.st_mtime}
 
 
 def compute_tree_stats(tree: dict) -> dict[str, int]:

@@ -6,7 +6,6 @@ or via a .env file placed in the working directory.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Annotated
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -39,6 +38,10 @@ class Settings(BaseSettings):
     # ── Filesystem scanner ────────────────────────────────────────────────────
     scanner_max_depth: int = 6
     scanner_max_files: int = 2000
+
+    # ── File viewer ───────────────────────────────────────────────────────────
+    # Maximum file size (bytes) that will be read and returned as preview text.
+    file_max_preview_bytes: int = 1_048_576  # 1 MB
 
     # ── Application metadata ──────────────────────────────────────────────────
     app_name: str = "Project Control Center"

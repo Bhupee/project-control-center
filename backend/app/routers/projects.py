@@ -13,13 +13,14 @@ import re
 from datetime import date
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import Project
-from ..schemas import ProjectCreate, ProjectOut, TreeNode, TreeResponse, TreeStats
+from ..schemas import FileViewResponse, ProjectCreate, ProjectOut, TreeNode, TreeResponse, TreeStats
 from ..security import limiter
+from ..services.file_viewer import read_file_safe
 from ..services.scanner import compute_tree_stats, scan_tree
 from ..services.seed import SAMPLE_TREES
 
@@ -148,3 +149,39 @@ def get_project_tree(project_id: str, db: Session = Depends(get_db)) -> TreeResp
         tree=TreeNode.model_validate(empty),
         stats=TreeStats(total_files=0, total_dirs=0, total_size_bytes=0),
     )
+
+
+# ── File viewer ────────────────────────────────────────────────────────────────
+
+@router.get(
+    "/{project_id}/file",
+    response_model=FileViewResponse,
+    summary="Secure read-only file preview",
+)
+def view_file(
+    project_id: str,
+    path: str = Query(..., description="Relative file path within the project root"),
+    db: Session = Depends(get_db),
+) -> FileViewResponse:
+    """Return metadata and (for safe text files) content of a single file.
+
+    Security guarantees:
+    - Path traversal attacks are blocked at resolve time.
+    - Protected filenames (``*.key``, ``.env``, etc.) return metadata only.
+    - Binary files are detected and blocked.
+    - Files larger than ``file_max_preview_bytes`` return a ``too_large`` error.
+    - Symlinks that escape the project root are blocked.
+    """
+    project = db.get(Project, project_id)
+    if project is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Project not found")
+
+    root = Path(project.path)
+    if not root.exists() or not root.is_dir():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Project directory not found on disk (sample project or missing path)",
+        )
+
+    result = read_file_safe(root, path)
+    return FileViewResponse(**result)

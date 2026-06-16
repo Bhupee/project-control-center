@@ -7,6 +7,8 @@
   <title>Project Control Center</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -76,17 +78,9 @@
             <code id="proj-path" class="mono"></code>
           </span>
           <span class="meta-item">
-            <svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/>
-            </svg>
             <span id="proj-language"></span>
           </span>
-          <span class="meta-item">
-            <svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor">
-              <path d="M5 .5a.5.5 0 0 1 .5.5v3h5V1a.5.5 0 0 1 1 0v3h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V1a.5.5 0 0 1 .5-.5z"/>
-            </svg>
-            Registered <span id="proj-registered"></span>
-          </span>
+          <span class="meta-item">Registered <span id="proj-registered"></span></span>
         </div>
         <div id="proj-tags" class="tag-row"></div>
         <p id="proj-description" class="proj-description muted"></p>
@@ -98,12 +92,12 @@
 
     <!-- Tab bar -->
     <nav class="tab-bar" role="tablist">
-      <button class="tab active" data-tab="info" role="tab" aria-selected="true">Overview</button>
-      <button class="tab" data-tab="tree" role="tab" aria-selected="false">File Tree</button>
-      <button class="tab tab-future" data-tab="todos" role="tab" aria-selected="false" title="Coming in Phase 2">TODOs</button>
-      <button class="tab tab-future" data-tab="git" role="tab" aria-selected="false" title="Coming in Phase 2">Git</button>
-      <button class="tab tab-future" data-tab="search" role="tab" aria-selected="false" title="Coming in Phase 2">Search</button>
-      <button class="tab tab-future" data-tab="summary" role="tab" aria-selected="false" title="Coming in Phase 2">Summary</button>
+      <button class="tab active" data-tab="info" role="tab">Overview</button>
+      <button class="tab" data-tab="tree" role="tab">File Tree</button>
+      <button class="tab tab-future" data-tab="todos" title="Coming in Phase 3">TODOs</button>
+      <button class="tab tab-future" data-tab="git" title="Coming in Phase 3">Git</button>
+      <button class="tab tab-future" data-tab="search" title="Coming in Phase 3">Search</button>
+      <button class="tab tab-future" data-tab="summary" title="Coming in Phase 3">Summary</button>
     </nav>
 
     <!-- Tab panels -->
@@ -117,100 +111,126 @@
           <table class="detail-table" id="detail-table"></table>
         </div>
         <div class="card mt coming-soon-hint">
-          <div class="card-title">Coming in Phase 2</div>
+          <div class="card-title">Coming in Phase 3</div>
           <div class="phase2-features">
-            <div class="phase2-item">
-              <span class="phase2-icon">📋</span>
-              <div>
-                <strong>TODO Scanner</strong>
-                <p>Extract TODO, FIXME, BUG and HACK annotations from source files.</p>
-              </div>
+            <div class="phase2-item"><span class="phase2-icon">📋</span><div><strong>TODO Scanner</strong><p>Extract TODO, FIXME, BUG and HACK annotations from source files.</p></div></div>
+            <div class="phase2-item"><span class="phase2-icon">🔀</span><div><strong>Git Integration</strong><p>Current branch, ahead/behind counts, working-tree diff and recent commits.</p></div></div>
+            <div class="phase2-item"><span class="phase2-icon">🔍</span><div><strong>Full-text Search</strong><p>Search across all registered projects.</p></div></div>
+            <div class="phase2-item"><span class="phase2-icon">📊</span><div><strong>Project Summary</strong><p>Stats overview, file counts, LOC, and health indicators.</p></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- File Tree + Viewer tab -->
+      <div id="tab-tree" class="tab-panel hidden">
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <input id="tree-search" class="search-input" placeholder="Filter files and folders…" autocomplete="off" />
+          <label class="toggle-label" id="label-important-only">
+            <input type="checkbox" id="important-only" />
+            <span>Important only</span>
+          </label>
+          <span id="tree-source-badge" class="source-badge"></span>
+          <span id="tree-stats-badge" class="stats-badge"></span>
+        </div>
+
+        <!-- Two-panel layout: tree (left) + viewer (right) -->
+        <div class="tree-viewer-layout">
+
+          <!-- Left: File tree -->
+          <div class="tree-panel">
+            <div id="tree-loading" class="loading-state hidden">
+              <div class="spinner"></div><span>Scanning filesystem…</span>
             </div>
-            <div class="phase2-item">
-              <span class="phase2-icon">🔀</span>
-              <div>
-                <strong>Git Integration</strong>
-                <p>Current branch, ahead/behind counts, working-tree diff and recent commits.</p>
-              </div>
+            <div id="tree-empty" class="empty-state hidden"><span>No files found.</span></div>
+            <div id="tree-container" class="tree-container"></div>
+          </div>
+
+          <!-- Right: File viewer -->
+          <div class="viewer-panel" id="viewer-panel">
+
+            <!-- Idle state (no file selected) -->
+            <div id="viewer-idle" class="viewer-idle">
+              <svg class="viewer-idle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14,2 14,8 20,8"/>
+                <line x1="16" y1="13" x2="8" y2="13"/>
+                <line x1="16" y1="17" x2="8" y2="17"/>
+                <polyline points="10,9 9,9 8,9"/>
+              </svg>
+              <p>Click a file in the tree to preview it</p>
             </div>
-            <div class="phase2-item">
-              <span class="phase2-icon">🔍</span>
-              <div>
-                <strong>Full-text Search</strong>
-                <p>Search across all registered projects for code, comments, or filenames.</p>
+
+            <!-- Active viewer -->
+            <div id="viewer-content" class="viewer-content hidden">
+
+              <!-- Top bar: path + meta -->
+              <div class="viewer-topbar">
+                <div class="viewer-filepath" id="viewer-filepath"></div>
+                <div class="viewer-filemeta" id="viewer-filemeta"></div>
               </div>
-            </div>
-            <div class="phase2-item">
-              <span class="phase2-icon">📊</span>
-              <div>
-                <strong>Project Summary</strong>
-                <p>Stats overview with file counts, LOC, and health indicators.</p>
+
+              <!-- State: loading -->
+              <div id="viewer-state-loading" class="viewer-state hidden">
+                <div class="spinner"></div><span>Loading…</span>
               </div>
-            </div>
-            <div class="phase2-item">
-              <span class="phase2-icon">🗺️</span>
-              <div>
-                <strong>Mind Map</strong>
-                <p>Auto-generated Mermaid mindmap of the project structure.</p>
+
+              <!-- State: protected file -->
+              <div id="viewer-state-protected" class="viewer-state viewer-state-protected hidden">
+                <div class="viewer-state-icon">🔒</div>
+                <h3>Protected File</h3>
+                <p>Contents hidden for safety — this file may contain secrets or credentials.</p>
               </div>
-            </div>
-            <div class="phase2-item">
-              <span class="phase2-icon">📄</span>
-              <div>
-                <strong>File Viewer</strong>
-                <p>Read-only syntax-highlighted view of individual source files.</p>
+
+              <!-- State: binary file -->
+              <div id="viewer-state-binary" class="viewer-state viewer-state-info hidden">
+                <div class="viewer-state-icon">📦</div>
+                <h3>Binary File</h3>
+                <p>Content preview is not available for binary files.</p>
               </div>
+
+              <!-- State: file too large -->
+              <div id="viewer-state-toolarge" class="viewer-state viewer-state-info hidden">
+                <div class="viewer-state-icon">📏</div>
+                <h3>File Too Large</h3>
+                <p id="viewer-toolarge-msg"></p>
+              </div>
+
+              <!-- State: error -->
+              <div id="viewer-state-error" class="viewer-state viewer-state-error hidden">
+                <div class="viewer-state-icon">⚠️</div>
+                <h3>Cannot Preview</h3>
+                <p id="viewer-error-msg"></p>
+              </div>
+
+              <!-- Text content with line numbers -->
+              <div id="viewer-code-wrap" class="viewer-code-wrap hidden">
+                <div id="viewer-code-body" class="viewer-code-body"></div>
+              </div>
+
+              <!-- Markdown preview -->
+              <div id="viewer-markdown-wrap" class="viewer-markdown-wrap hidden">
+                <div class="viewer-md-tabs">
+                  <button class="viewer-md-tab active" data-mdtab="preview">Preview</button>
+                  <button class="viewer-md-tab" data-mdtab="source">Source</button>
+                </div>
+                <div id="viewer-markdown-body" class="viewer-markdown-body"></div>
+                <div id="viewer-markdown-src" class="viewer-code-wrap hidden">
+                  <div id="viewer-markdown-src-body" class="viewer-code-body"></div>
+                </div>
+              </div>
+
             </div>
           </div>
         </div>
       </div>
 
-      <!-- File Tree tab -->
-      <div id="tab-tree" class="tab-panel hidden">
-        <div class="toolbar">
-          <input id="tree-search" class="search-input" placeholder="Filter files and folders…" autocomplete="off" />
-          <span id="tree-source-badge" class="source-badge"></span>
-          <span id="tree-stats-badge" class="stats-badge"></span>
-        </div>
-        <div id="tree-loading" class="loading-state hidden">
-          <div class="spinner"></div>
-          <span>Scanning filesystem…</span>
-        </div>
-        <div id="tree-empty" class="empty-state hidden">
-          <span>No files found.</span>
-        </div>
-        <div id="tree-container" class="tree-container"></div>
-      </div>
-
-      <!-- Stub panels for future tabs -->
-      <div id="tab-todos" class="tab-panel hidden">
-        <div class="future-tab-placeholder">
-          <div class="future-tab-icon">📋</div>
-          <h3>TODO Scanner</h3>
-          <p>Coming in Phase 2 — will extract TODO, FIXME, BUG, and HACK annotations from source files.</p>
-        </div>
-      </div>
-      <div id="tab-git" class="tab-panel hidden">
-        <div class="future-tab-placeholder">
-          <div class="future-tab-icon">🔀</div>
-          <h3>Git Integration</h3>
-          <p>Coming in Phase 2 — will show current branch, working-tree diff, and recent commits.</p>
-        </div>
-      </div>
-      <div id="tab-search" class="tab-panel hidden">
-        <div class="future-tab-placeholder">
-          <div class="future-tab-icon">🔍</div>
-          <h3>Full-text Search</h3>
-          <p>Coming in Phase 2 — will enable searching across all registered projects.</p>
-        </div>
-      </div>
-      <div id="tab-summary" class="tab-panel hidden">
-        <div class="future-tab-placeholder">
-          <div class="future-tab-icon">📊</div>
-          <h3>Project Summary</h3>
-          <p>Coming in Phase 2 — will show LOC stats, health indicators, and a breakdown chart.</p>
-        </div>
-      </div>
+      <!-- Stub panels -->
+      <div id="tab-todos" class="tab-panel hidden"><div class="future-tab-placeholder"><div class="future-tab-icon">📋</div><h3>TODO Scanner</h3><p>Coming in Phase 3.</p></div></div>
+      <div id="tab-git" class="tab-panel hidden"><div class="future-tab-placeholder"><div class="future-tab-icon">🔀</div><h3>Git Integration</h3><p>Coming in Phase 3.</p></div></div>
+      <div id="tab-search" class="tab-panel hidden"><div class="future-tab-placeholder"><div class="future-tab-icon">🔍</div><h3>Full-text Search</h3><p>Coming in Phase 3.</p></div></div>
+      <div id="tab-summary" class="tab-panel hidden"><div class="future-tab-placeholder"><div class="future-tab-icon">📊</div><h3>Project Summary</h3><p>Coming in Phase 3.</p></div></div>
 
     </div>
   </div>
@@ -224,25 +244,20 @@
       <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
     </div>
     <form id="register-form" class="modal-form" novalidate>
-      <label>
-        Project Name <span class="required">*</span>
+      <label>Project Name <span class="required">*</span>
         <input type="text" name="name" required placeholder="my-awesome-project" maxlength="256" autocomplete="off" />
       </label>
-      <label>
-        Path <span class="required">*</span>
+      <label>Path <span class="required">*</span>
         <input type="text" name="path" required placeholder="/home/user/projects/my-awesome-project" maxlength="4096" autocomplete="off" />
-        <span class="field-hint">Absolute or relative path to the project root directory.</span>
+        <span class="field-hint">Absolute path to the project root directory.</span>
       </label>
-      <label>
-        Language
+      <label>Language
         <input type="text" name="language" placeholder="JavaScript, Python, Go…" maxlength="64" />
       </label>
-      <label>
-        Description
+      <label>Description
         <textarea name="description" rows="3" placeholder="Short description…" maxlength="2048"></textarea>
       </label>
-      <label>
-        Tags <span class="field-hint-inline">(comma-separated)</span>
+      <label>Tags <span class="field-hint-inline">(comma-separated)</span>
         <input type="text" name="tags" placeholder="react, node, mongodb" />
       </label>
       <div id="form-error" class="form-error hidden"></div>
@@ -257,9 +272,7 @@
 <!-- ── Confirm modal ── -->
 <div id="confirm-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
   <div class="modal modal-sm">
-    <div class="modal-header">
-      <h3 id="confirm-title">Confirm</h3>
-    </div>
+    <div class="modal-header"><h3 id="confirm-title">Confirm</h3></div>
     <p id="confirm-message" class="modal-message"></p>
     <div class="modal-actions">
       <button class="btn-secondary" id="confirm-cancel">Cancel</button>

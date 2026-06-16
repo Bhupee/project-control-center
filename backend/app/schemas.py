@@ -67,6 +67,9 @@ class TreeNode(BaseModel):
     name: str
     type: Literal["file", "dir"]
     size: Optional[int] = None
+    modified: Optional[float] = None   # Unix timestamp (st_mtime)
+    important: bool = False            # highlighted important file
+    protected: bool = False            # protected — content hidden
     children: Optional[list["TreeNode"]] = None
 
 
@@ -80,6 +83,25 @@ class TreeResponse(BaseModel):
     source: Literal["filesystem", "sample", "empty"]
     tree: TreeNode
     stats: TreeStats
+
+
+# ── File viewer ───────────────────────────────────────────────────────────────
+
+class FileViewResponse(BaseModel):
+    """Response returned by the secure file viewer endpoint."""
+
+    path: str
+    name: str
+    size: Optional[int] = None
+    modified: Optional[float] = None
+    is_protected: bool
+    is_important: bool
+    is_binary: bool
+    is_markdown: bool
+    content: Optional[str] = None
+    line_count: Optional[int] = None
+    error: Optional[str] = None
+    preview_type: Literal["text", "markdown", "protected", "binary", "too_large", "error"]
 
 
 # ── Health ────────────────────────────────────────────────────────────────────
