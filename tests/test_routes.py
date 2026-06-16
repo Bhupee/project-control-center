@@ -73,3 +73,36 @@ def test_project_git_page():
     body = response.get_data(as_text=True).lower()
     for label in ("edit", "delete", "remove", "rename"):
         assert f">{label}<" not in body
+
+
+def test_global_search_route():
+    client = create_app().test_client()
+    response = client.get("/search")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "Search" in body
+    assert "Result type" in body
+    assert "Search text" in body
+
+
+def test_global_search_with_query():
+    client = create_app().test_client()
+    response = client.get("/search?q=TODO")
+    assert response.status_code == 200
+    body = response.get_data(as_text=True)
+    assert "result" in body.lower()
+
+
+def test_project_search_route_not_found():
+    client = create_app().test_client()
+    response = client.get("/projects/unknown-id/search")
+    assert response.status_code == 404
+
+
+def test_search_page_has_no_edit_buttons():
+    client = create_app().test_client()
+    response = client.get("/search?q=test")
+    body = response.get_data(as_text=True).lower()
+    for label in ("edit", "delete", "remove", "rename"):
+        assert f">{label}<" not in body
+        assert f'"{label}"' not in body or "filter" in body
