@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flask import Blueprint, abort, render_template, request
+from flask import Blueprint, abort, render_template, request, send_file
 
 from app.registry import get_project, list_project_types, load_registry
 from app.services.git_service import get_git_status
@@ -148,4 +148,41 @@ def project_file(project_id: str):
         project=project,
         preview=preview,
         relative_path=relative_path,
+    )
+
+
+@bp.route("/projects/<project_id>/mindmap")
+def project_mindmap(project_id: str):
+    from app.services.mindmap_service import generate_mindmap_for_project
+
+    projects = load_registry()
+    project = get_project(projects, project_id)
+    if project is None:
+        abort(404)
+
+    mindmap = generate_mindmap_for_project(project)
+    return render_template(
+        "project_mindmap.html",
+        projects=projects,
+        project=project,
+        mindmap=mindmap,
+    )
+
+
+@bp.route("/projects/<project_id>/mindmap/export")
+def project_mindmap_export(project_id: str):
+    from app.services.mindmap_service import export_mindmap_to_file, generate_mindmap_for_project
+
+    projects = load_registry()
+    project = get_project(projects, project_id)
+    if project is None:
+        abort(404)
+
+    mindmap = generate_mindmap_for_project(project)
+    export_path = export_mindmap_to_file(project, mindmap["source"])
+    return send_file(
+        export_path,
+        as_attachment=True,
+        download_name=export_path.name,
+        mimetype="text/plain",
     )

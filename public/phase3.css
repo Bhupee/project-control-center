@@ -626,3 +626,36 @@
 .mt-sm {
   margin-top: 8px;
 }
+
+/* Phase 9 — Mindmap */
+
+.mindmap-toolbar {
+  padding: 16px;
+}
+
+.mindmap-actions {
+  margin: 0;
+}
+
+.mindmap-source {
+  width: 100%;
+  min-height: 320px;
+  padding: 12px;
+  border: none;
+  background: var(--bg2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.mindmap-render-target {
+  width: 100%;
+  min-height: 200px;
+}
+
+.mindmap-render-error {
+  padding: 12px;
+}

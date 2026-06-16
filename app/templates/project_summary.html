@@ -168,6 +168,7 @@
 
 <div class="toolbar mt">
   <a class="btn-secondary" href="{{ url_for('dashboard.project_detail', project_id=project.id) }}">Project detail</a>
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_mindmap', project_id=project.id) }}">Mindmap</a>
   <a class="btn-secondary" href="{{ url_for('tasks.project_tasks', project_id=project.id) }}">Tasks</a>
   <a class="btn-secondary" href="{{ url_for('search.project_search', project_id=project.id) }}">Search</a>
 </div>

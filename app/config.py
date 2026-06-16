@@ -104,6 +104,9 @@ REGISTRY_FILE = Path(__file__).resolve().parent.parent / "registry.json"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 DB_PATH = DATA_DIR / "project_control_center.db"
 
+# Mindmap export directory (never inside registered project folders)
+MINDMAP_EXPORT_DIR = DATA_DIR / "exports" / "mindmaps"
+
 # Demo fixtures seeded when DB and registry.json are both empty
 
 # Basenames flagged as important project files during scans

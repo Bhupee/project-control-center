@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Mindmap — {{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Project Mindmap</h1>
+  <p class="muted">{{ project.name }} · {{ project.project_type or project.language }}</p>
+  <p class="mono muted">{{ project.path }}</p>
+  <p class="muted">Metadata-only Mermaid diagram. No file contents are read for this view.</p>
+</div>
+
+{% if mindmap.error %}
+<div class="card mt">
+  <div class="empty-state">
+    <div class="empty-state-icon">📂</div>
+    <div class="empty-state-text">{{ mindmap.error }}</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card mt mindmap-toolbar">
+  <div class="toolbar mindmap-actions">
+    <button type="button" class="btn-secondary" id="copy-mindmap-btn">Copy Mermaid source</button>
+    <a class="btn-secondary" href="{{ url_for('dashboard.project_mindmap_export', project_id=project.id) }}">Download .mmd</a>
+  </div>
+</div>
+
+<details class="source-details mt">
+  <summary>Show rendered preview</summary>
+  <div class="mindmap-wrapper">
+    <div id="mindmap-container" class="mindmap-render-target"></div>
+    <p id="mindmap-render-error" class="muted mindmap-render-error" hidden>Unable to render diagram.</p>
+  </div>
+</details>
+
+<div class="card mt">
+  <div class="card-title">Mermaid source</div>
+  <textarea id="mindmap-source" class="mindmap-source" readonly rows="24">{{ mindmap.source }}</textarea>
+</div>
+
+<div class="toolbar mt">
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_detail', project_id=project.id) }}">Project detail</a>
+  <a class="btn-secondary" href="{{ url_for('dashboard.project_summary', project_id=project.id) }}">Project summary</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  const sourceEl = document.getElementById("mindmap-source");
+  const copyBtn = document.getElementById("copy-mindmap-btn");
+  const container = document.getElementById("mindmap-container");
+  const renderError = document.getElementById("mindmap-render-error");
+  const source = sourceEl ? sourceEl.value : "";
+
+  if (copyBtn && sourceEl) {
+    copyBtn.addEventListener("click", function () {
+      const text = sourceEl.value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          copyBtn.textContent = "Copied!";
+          setTimeout(function () { copyBtn.textContent = "Copy Mermaid source"; }, 1500);
+        });
+      } else {
+        sourceEl.select();
+        document.execCommand("copy");
+      }
+    });
+  }
+
+  async function renderMindmap() {
+    if (!source || !container || typeof mermaid === "undefined") {
+      if (renderError) renderError.hidden = false;
+      return;
+    }
+    try {
+      mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
+      const id = "mindmap-" + Date.now();
+      const { svg } = await mermaid.render(id, source);
+      container.innerHTML = svg;
+    } catch (err) {
+      if (renderError) renderError.hidden = false;
+    }
+  }
+
+  const details = document.querySelector(".source-details");
+  if (details) {
+    details.addEventListener("toggle", function () {
+      if (details.open && container && !container.innerHTML) {
+        renderMindmap();
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}
