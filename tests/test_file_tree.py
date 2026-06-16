@@ -132,6 +132,13 @@ def test_tree_page_no_forbidden_buttons(client, sample_project):
         assert label not in body
 
 
+def test_tree_previewable_links(client, sample_project):
+    response = client.get(f"/projects/{sample_project['id']}/tree")
+    body = response.get_data(as_text=True)
+    assert "tree-file-link" in body
+    assert "/file?" in body
+
+
 @pytest.mark.skipif(os.name == "nt", reason="chmod not reliable on Windows")
 def test_permission_error_handled(tmp_path):
     root = tmp_path / "project"

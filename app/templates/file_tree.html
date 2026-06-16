@@ -66,7 +66,7 @@
   <div class="card-title">Project structure</div>
   <ul class="file-tree" id="file-tree">
     {% if tree %}
-    {{ render_tree_node(tree) }}
+    {{ render_tree_node(tree, project.id) }}
     {% else %}
     <li class="muted">No files found.</li>
     {% endif %}

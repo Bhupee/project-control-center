@@ -1,4 +1,4 @@
-{% macro render_tree_node(node) %}
+{% macro render_tree_node(node, project_id) %}
 <li class="tree-node tree-{{ node.type }}"
     data-name="{{ node.name|lower }}"
     data-important="{{ 'true' if node.important else 'false' }}"
@@ -16,7 +16,7 @@
     {% if node.children %}
     <ul class="tree-children">
       {% for child in node.children %}
-      {{ render_tree_node(child) }}
+      {{ render_tree_node(child, project_id) }}
       {% endfor %}
     </ul>
     {% endif %}
@@ -24,7 +24,11 @@
   {% else %}
   <div class="tree-row tree-file-row">
     <span class="tree-icon">{% if node.symlink %}🔗{% else %}📄{% endif %}</span>
+    {% if node.previewable %}
+    <a class="tree-name mono tree-file-link" href="{{ url_for('dashboard.project_file', project_id=project_id, path=node.relative_path) }}">{{ node.name }}</a>
+    {% else %}
     <span class="tree-name mono">{{ node.name }}</span>
+    {% endif %}
     <span class="tree-meta muted">
       {% if node.size is not none %}{{ node.size }} B{% endif %}
       {% if node.modified_at %} · {{ node.modified_at }}{% endif %}

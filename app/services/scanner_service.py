@@ -7,7 +7,12 @@ from pathlib import Path
 from typing import Any
 
 from app.config import LARGE_FILE_THRESHOLD_BYTES
-from app.services.file_utils import is_ignored_folder, is_important_file, is_protected_file
+from app.services.file_utils import (
+    is_ignored_folder,
+    is_important_file,
+    is_previewable_metadata,
+    is_protected_file,
+)
 from app.services.security import is_path_inside_root
 
 TREE_MAX_DEPTH = 16
@@ -21,10 +26,20 @@ def _format_mtime(path: Path) -> str | None:
         return None
 
 
+def _previewable_for_path(file_path: Path, size: int, *, symlink_unsafe: bool = False) -> bool:
+    return is_previewable_metadata(
+        file_path,
+        size,
+        protected=is_protected_file(file_path),
+        symlink_unsafe=symlink_unsafe,
+    )
+
+
 def _file_metadata(file_path: Path, rel_path: str) -> dict[str, Any]:
     stat = file_path.stat()
     name = file_path.name
     size = stat.st_size
+    protected = is_protected_file(file_path)
     return {
         "name": name,
         "relative_path": rel_path,
@@ -32,8 +47,9 @@ def _file_metadata(file_path: Path, rel_path: str) -> dict[str, Any]:
         "size": size,
         "modified_at": _format_mtime(file_path),
         "important": is_important_file(name),
-        "protected": is_protected_file(file_path),
+        "protected": protected,
         "large": size > LARGE_FILE_THRESHOLD_BYTES,
+        "previewable": _previewable_for_path(file_path, size),
         "symlink": False,
         "symlink_unsafe": False,
         "children": [],
@@ -78,6 +94,14 @@ def _build_tree_node(
             return None
         stats["file_count"] += 1
         rel = rel_path or path.name
+        previewable = False
+        if not unsafe:
+            try:
+                target_path = path.resolve()
+                if target_path.is_file():
+                    previewable = _previewable_for_path(target_path, stat.st_size)
+            except OSError:
+                previewable = False
         return {
             "name": path.name,
             "relative_path": rel,
@@ -87,6 +111,7 @@ def _build_tree_node(
             "important": False,
             "protected": is_protected_file(path),
             "large": stat.st_size > LARGE_FILE_THRESHOLD_BYTES,
+            "previewable": previewable,
             "symlink": True,
             "symlink_unsafe": unsafe,
             "children": [],
@@ -143,6 +168,7 @@ def _build_tree_node(
         "important": False,
         "protected": False,
         "large": False,
+        "previewable": False,
         "symlink": False,
         "symlink_unsafe": False,
         "error": error,

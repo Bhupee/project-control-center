@@ -43,6 +43,51 @@ def resolve_safe_path(project_root: Path, relative_path: str) -> Path:
     return target
 
 
+def _is_absolute_path_input(relative_path: str) -> bool:
+    """Return True when the input looks like an absolute filesystem path."""
+    if not relative_path:
+        return False
+    normalized = relative_path.replace("\\", "/").strip()
+    if normalized.startswith("/"):
+        return True
+    # Windows drive letter (e.g. C:\ or C:/)
+    if len(normalized) >= 2 and normalized[1] == ":":
+        return True
+    return False
+
+
+def resolve_safe_project_file(project_root: Path, relative_path: str) -> Path:
+    """
+    Resolve a relative file path inside project_root for read-only viewing.
+    Rejects absolute paths, .. traversal, and symlinks that escape the root.
+    """
+    if not relative_path or not relative_path.strip():
+        raise ValueError("File path is required")
+
+    if _is_absolute_path_input(relative_path):
+        raise ValueError("Absolute paths are not allowed")
+
+    rel = normalize_relative_path(relative_path)
+    root = project_root.resolve()
+    candidate = root / rel
+
+    if candidate.is_symlink():
+        try:
+            target = candidate.resolve()
+        except OSError as exc:
+            raise ValueError("Unable to resolve symlink") from exc
+        if not is_path_inside_root(target, root):
+            raise ValueError("Symlink target outside project root")
+        return target
+
+    target = candidate.resolve()
+    try:
+        target.relative_to(root)
+    except ValueError as exc:
+        raise ValueError("Path traversal is not allowed") from exc
+    return target
+
+
 def is_path_inside_root(path: Path, root: Path) -> bool:
     """Return True when path resolves to a location under root."""
     try:

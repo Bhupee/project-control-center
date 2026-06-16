@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flask import Blueprint, abort, render_template
+from flask import Blueprint, abort, render_template, request
 
 from app.registry import get_project, list_project_types, load_registry
 from app.services.git_service import get_git_status
@@ -126,4 +126,26 @@ def project_tree(project_id: str):
         tree_result=tree_result,
         tree=tree_result.get("tree"),
         stats=tree_result.get("stats", {}),
+    )
+
+
+@bp.route("/projects/<project_id>/file")
+def project_file(project_id: str):
+    from app.services.file_service import build_file_preview
+
+    projects = load_registry()
+    project = get_project(projects, project_id)
+    if project is None:
+        abort(404)
+
+    relative_path = request.args.get("path", "")
+    root = Path(project["path"])
+    preview = build_file_preview(root, relative_path)
+
+    return render_template(
+        "file_viewer.html",
+        projects=projects,
+        project=project,
+        preview=preview,
+        relative_path=relative_path,
     )
