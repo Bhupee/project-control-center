@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ settings.app_title }}{% endblock %}
+{% block content %}
+<h1>Project Dashboard</h1>
+<p class="subtitle">Inspect and analyze local projects — read-only mode</p>
+
+{% if not projects %}
+<div class="alert alert-info">No active projects registered. <a href="/projects/add">Add a project</a> or check sample projects.</div>
+{% else %}
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Type</th>
+        <th>Path</th>
+        <th>Last Scanned</th>
+        <th>Git</th>
+        <th>Files</th>
+        <th>Folders</th>
+        <th>TODO</th>
+        <th>BUG/FIXME</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in projects %}
+      <tr>
+        <td><strong>{{ p.name }}</strong></td>
+        <td><span class="badge">{{ p.project_type }}</span></td>
+        <td class="path-cell" title="{{ p.path }}">{{ p.path }}</td>
+        <td>{{ p.last_scanned_at.strftime('%Y-%m-%d %H:%M') if p.last_scanned_at else '—' }}</td>
+        <td>
+          {% if p.is_git_repo %}
+            <span class="git-branch">{{ p.git_branch or '—' }}</span>
+            <span class="badge {{ 'badge-success' if p.git_clean else 'badge-warning' }}">{{ 'clean' if p.git_clean else 'dirty' }}</span>
+          {% else %}
+            <span class="muted">no git</span>
+          {% endif %}
+        </td>
+        <td>{{ p.file_count }}</td>
+        <td>{{ p.folder_count }}</td>
+        <td>{{ p.todo_count }}</td>
+        <td>{{ p.bug_fixme_count }}</td>
+        <td class="actions-cell">
+          <a class="btn btn-sm" href="/projects/{{ p.id }}">View Details</a>
+          <a class="btn btn-sm" href="/projects/{{ p.id }}/tree">File Tree</a>
+          <a class="btn btn-sm" href="/tasks?project_id={{ p.id }}">Tasks</a>
+          <a class="btn btn-sm" href="/projects/{{ p.id }}/summary">Summary</a>
+          <a class="btn btn-sm" href="/projects/{{ p.id }}/mindmap">Mindmap</a>
+          <form class="inline-form" method="post" action="/projects/{{ p.id }}/rescan">
+            <button type="submit" class="btn btn-sm btn-secondary">Rescan</button>
+          </form>
+        </td>
+      </tr>
+      {% if not p.path_exists %}
+      <tr><td colspan="10" class="warning-row">⚠ Path not found: {{ p.path_error or 'missing' }}</td></tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

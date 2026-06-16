@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — {{ settings.app_title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ project.name }}</h1>
+  <span class="badge">{{ project.project_type }}</span>
+</div>
+
+<div class="action-bar">
+  <a class="btn" href="/projects/{{ project.id }}/tree">View Tree</a>
+  <a class="btn" href="/tasks?project_id={{ project.id }}">View Tasks</a>
+  <a class="btn" href="/projects/{{ project.id }}/summary">View Summary</a>
+  <a class="btn" href="/projects/{{ project.id }}/mindmap">View Mindmap</a>
+  <a class="btn" href="/projects/{{ project.id }}/manage">Manage Registration Metadata</a>
+  <form class="inline-form" method="post" action="/projects/{{ project.id }}/rescan">
+    <button type="submit" class="btn btn-secondary">Rescan</button>
+  </form>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Metadata</h2>
+    <dl class="meta-list">
+      <dt>Path</dt><dd><code>{{ project.path }}</code></dd>
+      <dt>Status</dt><dd>{% if scan.path_exists %}<span class="badge badge-success">Found</span>{% else %}<span class="badge badge-warning">{{ scan.path_error or 'Missing' }}</span>{% endif %}</dd>
+      <dt>Description</dt><dd>{{ project.description or '—' }}</dd>
+      <dt>Tags</dt><dd>{{ project.tags or '—' }}</dd>
+      <dt>Last Scanned</dt><dd>{{ project.last_scanned_at.strftime('%Y-%m-%d %H:%M UTC') if project.last_scanned_at else '—' }}</dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Git Status</h2>
+    {% if git.is_git_repo %}
+    <dl class="meta-list">
+      <dt>Branch</dt><dd>{{ git.branch or '—' }}</dd>
+      <dt>Status</dt><dd><span class="badge {{ 'badge-success' if git.is_clean else 'badge-warning' }}">{{ 'Clean' if git.is_clean else 'Dirty' }}</span></dd>
+      <dt>Modified</dt><dd>{{ git.modified_count }}</dd>
+      <dt>Untracked</dt><dd>{{ git.untracked_count }}</dd>
+      <dt>Latest Commit</dt><dd>{{ git.latest_commit_hash }} — {{ git.latest_commit_message }}</dd>
+      {% if git.remote_origin %}<dt>Remote</dt><dd><code>{{ git.remote_origin }}</code></dd>{% endif %}
+    </dl>
+    {% else %}
+    <p class="muted">Not a Git repository{% if git.error %} — {{ git.error }}{% endif %}</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Task Summary</h2>
+  <p>Total: {{ task_summary.total }} | TODO: {{ task_summary.todo }} | FIXME: {{ task_summary.fixme }} | BUG: {{ task_summary.bug }}</p>
+</section>
+
+<section class="card">
+  <h2>Important Files</h2>
+  {% if scan.important_files %}
+  <ul class="file-list">
+    {% for f in scan.important_files %}
+    <li><a href="/projects/{{ project.id }}/file?path={{ f.relative_path }}">{{ f.relative_path }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">None detected</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Recently Modified</h2>
+  {% if scan.recent_files %}
+  <ul class="file-list">
+    {% for f in scan.recent_files[:10] %}
+    <li><a href="/projects/{{ project.id }}/file?path={{ f.relative_path }}">{{ f.relative_path }}</a> <span class="muted">{{ f.modified_at }}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">None</p>{% endif %}
+</section>
+{% endblock %}

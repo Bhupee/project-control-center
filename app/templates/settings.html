@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Settings — {{ settings.app_title }}{% endblock %}
+{% block content %}
+<h1>App Settings</h1>
+<p class="subtitle">These settings affect only the Project Control Center app — never registered project files.</p>
+
+{% if saved %}
+<div class="alert alert-success">Settings saved.</div>
+{% endif %}
+
+<form method="post" action="/settings" class="form-card">
+  <label>App Title
+    <input type="text" name="app_title" value="{{ form_settings.app_title }}">
+  </label>
+  <label>Ignored Folders (one per line)
+    <textarea name="ignored_folders" rows="8">{{ form_settings.ignored_folders }}</textarea>
+  </label>
+  <label>Protected File Patterns (one per line, glob syntax)
+    <textarea name="protected_patterns" rows="8">{{ form_settings.protected_patterns }}</textarea>
+  </label>
+  <label>Max Preview File Size (bytes)
+    <input type="number" name="max_preview_size" value="{{ form_settings.max_preview_size }}">
+  </label>
+  <label>Allowed Text Extensions (one per line)
+    <textarea name="allowed_text_extensions" rows="6">{{ form_settings.allowed_text_extensions }}</textarea>
+  </label>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save Settings</button>
+  </div>
+</form>
+{% endblock %}

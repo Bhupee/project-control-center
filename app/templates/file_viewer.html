@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ preview.relative_path }} — {{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ preview.metadata.name or preview.relative_path }}</h1>
+  <div class="action-bar">
+    <button class="btn btn-sm" onclick="copyPath('{{ project.path }}/{{ preview.relative_path }}')">Copy Path</button>
+    <a class="btn btn-sm btn-secondary" href="/projects/{{ project.id }}/tree">Back to Tree</a>
+  </div>
+</div>
+
+{% if preview.error and not preview.found %}
+<div class="alert alert-error">{{ preview.error }}</div>
+{% elif preview.protected %}
+<div class="alert alert-warning">🔒 Protected file hidden for safety</div>
+<dl class="meta-list">
+  <dt>Name</dt><dd>{{ preview.metadata.name }}</dd>
+  <dt>Size</dt><dd>{{ preview.metadata.size }} bytes</dd>
+  <dt>Modified</dt><dd>{{ preview.metadata.modified_at or '—' }}</dd>
+</dl>
+{% elif preview.binary or preview.too_large %}
+<div class="alert alert-warning">{{ preview.warning }}</div>
+<dl class="meta-list">
+  <dt>Size</dt><dd>{{ preview.metadata.size }} bytes</dd>
+  <dt>Modified</dt><dd>{{ preview.metadata.modified_at or '—' }}</dd>
+</dl>
+{% elif preview.content %}
+<dl class="meta-list compact">
+  <dt>Size</dt><dd>{{ preview.metadata.size }} bytes</dd>
+  <dt>Extension</dt><dd>{{ preview.metadata.extension }}</dd>
+</dl>
+{% if preview.html_preview %}
+<div class="markdown-preview">{{ preview.html_preview | safe }}</div>
+{% endif %}
+<pre class="code-viewer"><code>{% for line in preview.content.splitlines() %}<span class="line-num">{{ loop.index }}</span>{{ line }}
+{% endfor %}</code></pre>
+{% endif %}
+{% endblock %}

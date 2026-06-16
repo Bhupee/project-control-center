@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Summary — {{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Project Summary — {{ project.name }}</h1>
+  <a class="btn btn-secondary" href="/projects/{{ project.id }}">Back</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Overview</h2>
+    <dl class="meta-list">
+      <dt>Type</dt><dd>{{ summary.project_type }}</dd>
+      <dt>Path</dt><dd><code>{{ summary.path }}</code></dd>
+      <dt>Files / Folders</dt><dd>{{ summary.file_count }} / {{ summary.folder_count }}</dd>
+      <dt>LOC Estimate</dt><dd>{{ summary.loc_estimate }}</dd>
+      <dt>Tasks</dt><dd>TODO: {{ summary.todo_count }}, FIXME: {{ summary.fixme_count }}, BUG: {{ summary.bug_count }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Technologies</h2>
+    {% if summary.technologies %}
+    <ul>{% for t in summary.technologies %}<li>{{ t }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">None detected</p>{% endif %}
+  </section>
+</div>
+
+{% if summary.readme_summary %}
+<section class="card">
+  <h2>README Summary</h2>
+  <pre class="readme-snippet">{{ summary.readme_summary }}</pre>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Commands Detected</h2>
+  <dl class="meta-list">
+    <dt>Setup</dt><dd>{{ summary.setup_command or '—' }}</dd>
+    <dt>Test</dt><dd>{{ summary.test_command or '—' }}</dd>
+  </dl>
+</section>
+
+{% if summary.risk_indicators %}
+<section class="card">
+  <h2>Risk Indicators</h2>
+  <ul class="risk-list">{% for r in summary.risk_indicators %}<li>⚠ {{ r }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if summary.deployment_files %}
+<section class="card">
+  <h2>Deployment Files</h2>
+  <ul>{% for f in summary.deployment_files %}<li>{{ f.relative_path }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}

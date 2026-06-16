@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Global Tasks — {{ settings.app_title }}{% endblock %}
+{% block content %}
+<h1>Global Tasks</h1>
+<p class="subtitle">TODO, FIXME, BUG, HACK, NOTE, REVIEW, WARNING markers across all projects</p>
+
+<form method="get" class="filter-bar">
+  <select name="project_id">
+    <option value="">All Projects</option>
+    {% for p in projects %}
+    <option value="{{ p.id }}" {% if filters.project_id == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+  <select name="project_type">
+    <option value="">All Types</option>
+    {% for t in project_types %}
+    <option value="{{ t }}" {% if filters.project_type == t %}selected{% endif %}>{{ t }}</option>
+    {% endfor %}
+  </select>
+  <select name="marker">
+    <option value="">All Markers</option>
+    {% for m in ['TODO','FIXME','BUG','HACK','NOTE','REVIEW','WARNING'] %}
+    <option value="{{ m }}" {% if filters.marker == m %}selected{% endif %}>{{ m }}</option>
+    {% endfor %}
+  </select>
+  <select name="priority">
+    <option value="">All Priorities</option>
+    {% for pr in ['High','Medium','Low','Normal'] %}
+    <option value="{{ pr }}" {% if filters.priority == pr %}selected{% endif %}>{{ pr }}</option>
+    {% endfor %}
+  </select>
+  <input type="text" name="q" value="{{ filters.q }}" placeholder="Search text...">
+  <button type="submit" class="btn btn-sm">Filter</button>
+</form>
+
+<div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Project</th>
+        <th>Marker</th>
+        <th>Priority</th>
+        <th>File</th>
+        <th>Line</th>
+        <th>Text</th>
+        <th>Modified</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr>
+        <td>{{ t.project_name }}</td>
+        <td><span class="badge marker-{{ t.marker|lower }}">{{ t.marker }}</span></td>
+        <td><span class="badge priority-{{ t.priority|lower }}">{{ t.priority }}</span></td>
+        <td><a href="/projects/{{ t.project_id }}/file?path={{ t.file_path }}">{{ t.file_path }}</a></td>
+        <td>{{ t.line_number }}</td>
+        <td>{{ t.text }}</td>
+        <td>{{ t.modified_at[:10] if t.modified_at else '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">No tasks found</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

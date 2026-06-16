@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}File Tree — {{ project.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>File Tree — {{ project.name }}</h1>
+  <a class="btn btn-secondary" href="/projects/{{ project.id }}">Back to Details</a>
+</div>
+
+<form method="get" class="filter-bar">
+  <input type="text" name="q" value="{{ filter_text }}" placeholder="Filter files...">
+  <label class="checkbox-label">
+    <input type="checkbox" name="important_only" value="true" {% if important_only %}checked{% endif %} onchange="this.form.submit()">
+    Important files only
+  </label>
+  <button type="submit" class="btn btn-sm">Filter</button>
+</form>
+
+<div class="file-tree" id="file-tree">
+  {% if tree %}
+    {% macro render_node(node, depth=0) %}
+      {% if node.type == 'dir' %}
+        <details class="tree-dir" open>
+          <summary class="tree-item dir" style="padding-left: {{ depth * 16 }}px">📁 {{ node.name }}/</summary>
+          {% for child in node.children or [] %}
+            {{ render_node(child, depth + 1) }}
+          {% endfor %}
+        </details>
+      {% elif node.type == 'file' %}
+        {% set show = (not filter_text or filter_text.lower() in node.relative_path.lower()) and (not important_only or node.important) %}
+        {% if show %}
+        <div class="tree-item file {% if node.important %}important{% endif %} {% if node.protected %}protected{% endif %}" style="padding-left: {{ depth * 16 }}px">
+          {% if node.protected %}
+            <span>🔒 {{ node.name }}</span> <span class="badge badge-warning">Protected</span>
+          {% else %}
+            <a href="/projects/{{ project.id }}/file?path={{ node.relative_path }}">{{ node.name }}</a>
+          {% endif %}
+          <span class="muted">{{ (node.size / 1024)|round(1) }} KB</span>
+          {% if node.modified_at %}<span class="muted">{{ node.modified_at[:10] }}</span>{% endif %}
+        </div>
+        {% endif %}
+      {% elif node.type == 'symlink' %}
+        <div class="tree-item symlink" style="padding-left: {{ depth * 16 }}px">🔗 {{ node.name }} → {{ node.target }}</div>
+      {% endif %}
+    {% endmacro %}
+    {{ render_node(tree) }}
+  {% else %}
+    <p class="muted">No tree data available</p>
+  {% endif %}
+</div>
+{% endblock %}

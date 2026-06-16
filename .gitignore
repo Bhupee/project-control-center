@@ -1,9 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# Database and exports
+data/project_control_center.db
+data/exports/mindmaps/*.mmd
+
+# Environment
+.env
+.env.*
+*.pem
+*.key
+
+# Legacy npm (deprecated)
 node_modules/
 registry.json
-.env
-.env.local
-*.log
-npm-debug.log*
-.DS_Store
+package-lock.json
+
+# IDE
 .vscode/
 .idea/
+.DS_Store
+*.log

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Add Project — {{ settings.app_title }}{% endblock %}
+{% block content %}
+<h1>Add Project</h1>
+<p class="subtitle">Register a local project folder for read-only inspection</p>
+
+<form method="post" action="/projects/add" class="form-card">
+  <label>Name <span class="required">*</span>
+    <input type="text" name="name" required placeholder="My Project">
+  </label>
+  <label>Path <span class="required">*</span>
+    <input type="text" name="path" required placeholder="/home/user/projects/my-app">
+  </label>
+  <label>Project Type
+    <select name="project_type">
+      {% for t in project_types %}
+      <option value="{{ t }}">{{ t }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Description
+    <textarea name="description" rows="3" placeholder="Brief description"></textarea>
+  </label>
+  <label>Tags (comma-separated)
+    <input type="text" name="tags" placeholder="python, api, embedded">
+  </label>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Register Project</button>
+    <a href="/" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+<p class="hint">If the path does not exist yet, registration is still saved with a warning on the dashboard.</p>
+{% endblock %}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ settings.app_title }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo">{{ settings.app_title }}</a>
+      <nav class="main-nav">
+        <a href="/">Dashboard</a>
+        <a href="/projects/add">Add Project</a>
+        <a href="/tasks">Tasks</a>
+        <a href="/search">Search</a>
+        <a href="/settings">Settings</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if request.query_params.get('exported') %}
+    <div class="alert alert-success">Mindmap exported to data/exports/mindmaps/</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Read-only project inspection dashboard. No file or Git write operations.</p>
+    </div>
+  </footer>
+  <script src="/static/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Search — {{ settings.app_title }}{% endblock %}
+{% block content %}
+<h1>Search</h1>
+<form method="get" class="search-form">
+  <input type="text" name="q" value="{{ query }}" placeholder="Search projects, filenames, contents, tasks..." autofocus>
+  <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+{% if query %}
+<p class="subtitle">{{ results|length }} result(s) for "{{ query }}"</p>
+<div class="table-wrap">
+  <table class="data-table">
+    <thead><tr><th>Type</th><th>Project</th><th>Match</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for r in results %}
+      <tr>
+        <td><span class="badge">{{ r.type }}</span></td>
+        <td>{{ r.project }}</td>
+        <td>{{ r.match }}</td>
+        <td>{{ r.detail }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="muted">No results</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
