@@ -73,7 +73,8 @@
           {% if git.latest_hash %}{{ git.latest_hash }}{% else %}—{% endif %}
         </td>
         <td>
-          <a href="{{ url_for('tasks.project_tasks', project_id=p.id) }}">Tasks</a>
+          <a href="{{ url_for('dashboard.project_summary', project_id=p.id) }}">Summary</a>
+          · <a href="{{ url_for('tasks.project_tasks', project_id=p.id) }}">Tasks</a>
           {% if git.is_git_repo %}
           · <a href="{{ url_for('dashboard.project_git', project_id=p.id) }}">Git</a>
           {% endif %}
