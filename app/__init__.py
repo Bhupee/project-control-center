@@ -23,9 +23,11 @@ def create_app(test_config: dict | None = None) -> Flask:
         app.config.update(test_config)
 
     from app.routes.dashboard import bp as dashboard_bp
+    from app.routes.search import bp as search_bp
     from app.routes.tasks import bp as tasks_bp
 
     app.register_blueprint(dashboard_bp)
+    app.register_blueprint(search_bp)
     app.register_blueprint(tasks_bp)
 
     @app.context_processor
