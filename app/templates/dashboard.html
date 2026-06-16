@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — Project Control Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p class="muted">Task marker overview across all registered projects.</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">TODO</div>
+    <div class="stat-value accent-blue">{{ counts.todo }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">FIXME</div>
+    <div class="stat-value accent-orange">{{ counts.fixme }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">BUG</div>
+    <div class="stat-value accent-red">{{ counts.bug }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total markers</div>
+    <div class="stat-value">{{ total_tasks }}</div>
+  </div>
+</div>
+
+<div class="card mt">
+  <div class="card-title">Projects</div>
+  {% if projects %}
+  <table class="tasks-table">
+    <thead>
+      <tr>
+        <th>Project</th>
+        <th>Type</th>
+        <th>Path</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in projects %}
+      <tr>
+        <td><a href="{{ url_for('dashboard.project_detail', project_id=p.id) }}">{{ p.name }}</a></td>
+        <td>{{ p.project_type or p.language }}</td>
+        <td class="mono muted">{{ p.path }}</td>
+        <td><a href="{{ url_for('tasks.project_tasks', project_id=p.id) }}">View tasks</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">No projects registered.</p>
+  {% endif %}
+</div>
+{% endblock %}

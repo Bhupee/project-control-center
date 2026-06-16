@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Project Control Center{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='phase3.css') }}" />
+</head>
+<body class="phase3-layout">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <a href="{{ url_for('dashboard.dashboard') }}" class="logo-text">Control Center</a>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard.dashboard') }}" class="nav-link{% if request.endpoint == 'dashboard.dashboard' %} active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('tasks.global_tasks') }}" class="nav-link{% if request.endpoint == 'tasks.global_tasks' %} active{% endif %}">All Tasks</a>
+    </nav>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Projects</div>
+      <ul class="project-list">
+        {% for p in projects if projects is defined %}
+        <li>
+          <a href="{{ url_for('dashboard.project_detail', project_id=p.id) }}" class="project-item{% if project is defined and project.id == p.id %} active{% endif %}">
+            <span class="project-item-name">{{ p.name }}</span>
+            <span class="project-item-type muted">{{ p.project_type or p.language }}</span>
+          </a>
+        </li>
+        {% else %}
+        <li class="muted" style="padding:10px;font-size:13px">No projects registered</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+
+  <main id="main" class="phase3-main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} — Project Control Center{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>{{ project.name }}</h1>
+  <p class="mono muted">{{ project.path }}</p>
+  {% if project.description %}
+  <p class="muted">{{ project.description }}</p>
+  {% endif %}
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-label">TODO</div>
+    <div class="stat-value accent-blue">{{ counts.todo }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">FIXME</div>
+    <div class="stat-value accent-orange">{{ counts.fixme }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">BUG</div>
+    <div class="stat-value accent-red">{{ counts.bug }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">All markers</div>
+    <div class="stat-value">{{ total_tasks }}</div>
+  </div>
+</div>
+
+<div class="toolbar mt">
+  <a class="btn-secondary" href="{{ url_for('tasks.project_tasks', project_id=project.id) }}">View project tasks</a>
+  <a class="btn-secondary" href="{{ url_for('tasks.global_tasks') }}">All tasks</a>
+</div>
+{% endblock %}
