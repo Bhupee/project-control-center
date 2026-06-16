@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Project Control Center — local read-only dashboard for your software projects" />
+  <title>Project Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <polygon points="12,2 22,7 22,17 12,22 2,17 2,7"/>
+        <polyline points="12,22 12,12"/>
+        <polyline points="22,7 12,12"/>
+        <polyline points="2,7 12,12"/>
+      </svg>
+      <span class="logo-text">Control Center</span>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Projects</div>
+    <ul id="project-list" class="project-list"></ul>
+    <button class="btn-add" id="btn-add-project">
+      <span class="btn-add-icon">+</span>
+      Register project
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <span id="project-count" class="muted">Loading…</span>
+    <span class="version-badge" id="version-badge"></span>
+  </div>
+</aside>
+
+<!-- ── Main ── -->
+<main id="main">
+
+  <!-- Welcome / empty state -->
+  <div id="welcome-screen" class="welcome-screen">
+    <div class="welcome-inner">
+      <svg class="welcome-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+        <polygon points="12,2 22,7 22,17 12,22 2,17 2,7"/>
+        <polyline points="12,22 12,12"/>
+        <polyline points="22,7 12,12"/>
+        <polyline points="2,7 12,12"/>
+      </svg>
+      <h1>Project Control Center</h1>
+      <p class="muted">Select a project from the sidebar, or register a new one to get started.</p>
+      <button class="btn-primary" id="btn-welcome-add">Register your first project</button>
+    </div>
+  </div>
+
+  <!-- Project view -->
+  <div id="project-view" class="hidden">
+
+    <!-- Header -->
+    <div class="project-header">
+      <div class="project-header-info">
+        <div class="project-header-title-row">
+          <h2 id="proj-name"></h2>
+          <span id="proj-sample-badge" class="sample-badge hidden">sample</span>
+        </div>
+        <div class="project-meta">
+          <span class="meta-item">
+            <svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h7A2.5 2.5 0 0 1 14 2.5v11a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 13.5Z"/>
+            </svg>
+            <code id="proj-path" class="mono"></code>
+          </span>
+          <span class="meta-item">
+            <svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/>
+            </svg>
+            <span id="proj-language"></span>
+          </span>
+          <span class="meta-item">
+            <svg class="meta-icon" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M5 .5a.5.5 0 0 1 .5.5v3h5V1a.5.5 0 0 1 1 0v3h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V1a.5.5 0 0 1 .5-.5z"/>
+            </svg>
+            Registered <span id="proj-registered"></span>
+          </span>
+        </div>
+        <div id="proj-tags" class="tag-row"></div>
+        <p id="proj-description" class="proj-description muted"></p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-danger btn-sm" id="btn-remove-project">Remove</button>
+      </div>
+    </div>
+
+    <!-- Tab bar -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab active" data-tab="info" role="tab" aria-selected="true">Overview</button>
+      <button class="tab" data-tab="tree" role="tab" aria-selected="false">File Tree</button>
+      <button class="tab tab-future" data-tab="todos" role="tab" aria-selected="false" title="Coming in Phase 2">TODOs</button>
+      <button class="tab tab-future" data-tab="git" role="tab" aria-selected="false" title="Coming in Phase 2">Git</button>
+      <button class="tab tab-future" data-tab="search" role="tab" aria-selected="false" title="Coming in Phase 2">Search</button>
+      <button class="tab tab-future" data-tab="summary" role="tab" aria-selected="false" title="Coming in Phase 2">Summary</button>
+    </nav>
+
+    <!-- Tab panels -->
+    <div class="tab-panels">
+
+      <!-- Overview tab -->
+      <div id="tab-info" class="tab-panel active">
+        <div class="stats-grid" id="stats-grid"></div>
+        <div class="card mt">
+          <div class="card-title">Project Details</div>
+          <table class="detail-table" id="detail-table"></table>
+        </div>
+        <div class="card mt coming-soon-hint">
+          <div class="card-title">Coming in Phase 2</div>
+          <div class="phase2-features">
+            <div class="phase2-item">
+              <span class="phase2-icon">📋</span>
+              <div>
+                <strong>TODO Scanner</strong>
+                <p>Extract TODO, FIXME, BUG and HACK annotations from source files.</p>
+              </div>
+            </div>
+            <div class="phase2-item">
+              <span class="phase2-icon">🔀</span>
+              <div>
+                <strong>Git Integration</strong>
+                <p>Current branch, ahead/behind counts, working-tree diff and recent commits.</p>
+              </div>
+            </div>
+            <div class="phase2-item">
+              <span class="phase2-icon">🔍</span>
+              <div>
+                <strong>Full-text Search</strong>
+                <p>Search across all registered projects for code, comments, or filenames.</p>
+              </div>
+            </div>
+            <div class="phase2-item">
+              <span class="phase2-icon">📊</span>
+              <div>
+                <strong>Project Summary</strong>
+                <p>Stats overview with file counts, LOC, and health indicators.</p>
+              </div>
+            </div>
+            <div class="phase2-item">
+              <span class="phase2-icon">🗺️</span>
+              <div>
+                <strong>Mind Map</strong>
+                <p>Auto-generated Mermaid mindmap of the project structure.</p>
+              </div>
+            </div>
+            <div class="phase2-item">
+              <span class="phase2-icon">📄</span>
+              <div>
+                <strong>File Viewer</strong>
+                <p>Read-only syntax-highlighted view of individual source files.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- File Tree tab -->
+      <div id="tab-tree" class="tab-panel hidden">
+        <div class="toolbar">
+          <input id="tree-search" class="search-input" placeholder="Filter files and folders…" autocomplete="off" />
+          <span id="tree-source-badge" class="source-badge"></span>
+          <span id="tree-stats-badge" class="stats-badge"></span>
+        </div>
+        <div id="tree-loading" class="loading-state hidden">
+          <div class="spinner"></div>
+          <span>Scanning filesystem…</span>
+        </div>
+        <div id="tree-empty" class="empty-state hidden">
+          <span>No files found.</span>
+        </div>
+        <div id="tree-container" class="tree-container"></div>
+      </div>
+
+      <!-- Stub panels for future tabs -->
+      <div id="tab-todos" class="tab-panel hidden">
+        <div class="future-tab-placeholder">
+          <div class="future-tab-icon">📋</div>
+          <h3>TODO Scanner</h3>
+          <p>Coming in Phase 2 — will extract TODO, FIXME, BUG, and HACK annotations from source files.</p>
+        </div>
+      </div>
+      <div id="tab-git" class="tab-panel hidden">
+        <div class="future-tab-placeholder">
+          <div class="future-tab-icon">🔀</div>
+          <h3>Git Integration</h3>
+          <p>Coming in Phase 2 — will show current branch, working-tree diff, and recent commits.</p>
+        </div>
+      </div>
+      <div id="tab-search" class="tab-panel hidden">
+        <div class="future-tab-placeholder">
+          <div class="future-tab-icon">🔍</div>
+          <h3>Full-text Search</h3>
+          <p>Coming in Phase 2 — will enable searching across all registered projects.</p>
+        </div>
+      </div>
+      <div id="tab-summary" class="tab-panel hidden">
+        <div class="future-tab-placeholder">
+          <div class="future-tab-icon">📊</div>
+          <h3>Project Summary</h3>
+          <p>Coming in Phase 2 — will show LOC stats, health indicators, and a breakdown chart.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- ── Register project modal ── -->
+<div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-title">Register Project</h3>
+      <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+    </div>
+    <form id="register-form" class="modal-form" novalidate>
+      <label>
+        Project Name <span class="required">*</span>
+        <input type="text" name="name" required placeholder="my-awesome-project" maxlength="256" autocomplete="off" />
+      </label>
+      <label>
+        Path <span class="required">*</span>
+        <input type="text" name="path" required placeholder="/home/user/projects/my-awesome-project" maxlength="4096" autocomplete="off" />
+        <span class="field-hint">Absolute or relative path to the project root directory.</span>
+      </label>
+      <label>
+        Language
+        <input type="text" name="language" placeholder="JavaScript, Python, Go…" maxlength="64" />
+      </label>
+      <label>
+        Description
+        <textarea name="description" rows="3" placeholder="Short description…" maxlength="2048"></textarea>
+      </label>
+      <label>
+        Tags <span class="field-hint-inline">(comma-separated)</span>
+        <input type="text" name="tags" placeholder="react, node, mongodb" />
+      </label>
+      <div id="form-error" class="form-error hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modal-cancel">Cancel</button>
+        <button type="submit" class="btn-primary" id="modal-submit">Register</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── Confirm modal ── -->
+<div id="confirm-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <div class="modal modal-sm">
+    <div class="modal-header">
+      <h3 id="confirm-title">Confirm</h3>
+    </div>
+    <p id="confirm-message" class="modal-message"></p>
+    <div class="modal-actions">
+      <button class="btn-secondary" id="confirm-cancel">Cancel</button>
+      <button class="btn-danger" id="confirm-ok">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Toast ── -->
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
