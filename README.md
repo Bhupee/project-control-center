@@ -1,8 +1,21 @@
 # Project Control Center
 
-A **local, read-only web dashboard** for inspecting multiple software project folders from one place. Register projects, browse task markers, view Git status, search files, and read auto-generated summaries — all from server-rendered Flask pages.
+A **local, read-only web dashboard** for inspecting multiple software project folders from one place. Register projects, browse task markers, view Git status, search files, read summaries, explore file trees, preview safe text files, and generate Mermaid mindmaps — all from server-rendered Flask pages.
 
-> **MVP constraints:** strictly read-only. No file editing, no file deletion, no Git push/pull/commit, no public hosting by default.
+> **MVP constraints:** strictly read-only toward project folders. No file editing, no file deletion, no Git push/pull/commit. Registration changes SQLite metadata only.
+
+---
+
+## Stack
+
+| Layer | Technology |
+|-------|------------|
+| Backend | **Flask 3.x** + **Jinja2** |
+| Database | **SQLite** (`data/project_control_center.db`) |
+| Frontend | Server-rendered HTML + CSS |
+| Tests | pytest |
+
+**No npm or Node.js is required** for normal use. The old Express MVP lives in `legacy_node_mvp/` for reference only.
 
 ---
 
@@ -10,122 +23,121 @@ A **local, read-only web dashboard** for inspecting multiple software project fo
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-python3 run.py
-# open http://localhost:3030
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+make install                       # or: pip install -r requirements.txt
+make run                           # http://localhost:3030
 ```
 
-Alternative:
+Or without Make:
 
 ```bash
-flask --app app run --host 0.0.0.0 --port 3030
+pip install -r requirements.txt
+python3 run.py
 ```
 
-**No npm or Node.js is required** for normal use.
+---
+
+## Makefile commands
+
+| Command | Description |
+|---------|-------------|
+| `make install` | Install Python dependencies |
+| `make run` | Start app on `0.0.0.0:3030` |
+| `make test` | Run full pytest suite |
+| `make clean-db` | Remove SQLite DB (re-seeds on next run) |
+| `make audit` | Run security-focused tests |
 
 ---
 
-## Architecture
+## Reset database
 
-| Layer | Technology |
-|-------|------------|
-| Backend | Flask 3.x + Jinja2 templates |
-| Database | SQLite (`data/project_control_center.db`) |
-| Project storage | SQLite `projects` table |
-| Legacy import | `registry.json` (one-time import only) |
-| Tests | pytest |
+Removes all project registrations (does **not** modify registered project folders):
 
-See [docs/architecture.md](docs/architecture.md) for details.
+```bash
+make clean-db
+make run
+```
 
----
-
-## Features (Phases 3–6.5)
-
-- **Project registration** — add/manage metadata in SQLite (name, type, description, tags, active flag)
-- **Dashboard** — task marker counts and git overview
-- **Tasks** — global and per-project TODO/FIXME/BUG/HACK/NOTE/REVIEW/WARNING scanner
-- **Git status** — read-only branch, clean/dirty, commits, masked remote URLs
-- **Search** — projects, filenames, safe file contents, task text
-- **Project summary** — technology detection, risk indicators, file stats
-- **File tree** — collapsible metadata tree with search and important-files filter
-- **File viewer** — read-only preview for safe text files with line numbers and secret masking
-- **Mindmap** — metadata-only Mermaid diagram with copy and export
-
----
-
-## Routes
-
-| Method | Route | Description |
-|--------|-------|-------------|
-| GET | `/` | Dashboard |
-| GET | `/projects/add` | Add project registration form |
-| POST | `/projects/add` | Save new project registration |
-| GET | `/projects/{id}/manage` | Manage registration metadata |
-| POST | `/projects/{id}/manage` | Save registration metadata |
-| GET | `/projects/{id}` | Project detail |
-| GET | `/projects/{id}/git` | Git status |
-| GET | `/projects/{id}/summary` | Project summary |
-| GET | `/projects/{id}/tree` | File tree (metadata only) |
-| GET | `/projects/{id}/file?path=` | Read-only file viewer |
-| GET | `/projects/{id}/mindmap` | Mermaid project mindmap |
-| GET | `/projects/{id}/mindmap/export` | Download mindmap `.mmd` file |
-| GET | `/projects/{id}/tasks` | Project tasks |
-| GET | `/tasks` | All tasks |
-| GET | `/search` | Global search |
-| GET | `/projects/{id}/search` | Project search |
+On next startup: import `registry.json` if DB is empty and file exists, else seed demo projects.
 
 ---
 
 ## Project registration
 
-Use **Add Project Registration** in the sidebar to register a local folder path.  
-Use **Manage Project Registration Metadata** on a project page to update display name, type, description, tags, or active/inactive flag.
+- **Add Project Registration** (sidebar) — register a local folder path in SQLite
+- **Manage Project Registration Metadata** — update name, type, description, tags, active flag
 
-This only changes SQLite metadata — **never** your project files or folders.
-
-There is no delete/remove/rename project action in the UI.
+Paths in the database are never rewritten by the UI. There is **no delete/remove/rename project** action.
 
 ---
 
-## SQLite database
+## Features (MVP)
 
-**Location:** `data/project_control_center.db`
+- Project registration (SQLite metadata)
+- Dashboard — task counts, git overview
+- Tasks — TODO / FIXME / BUG / HACK / NOTE / REVIEW / WARNING scanner
+- Git status — read-only branch, clean/dirty, masked remotes
+- Search — projects, filenames, safe file contents, tasks
+- Project summary — technology detection, risk indicators
+- File tree — metadata-only, collapsible
+- File viewer — read-only preview with line numbers and secret masking
+- Mindmap — Mermaid diagram from metadata, export to `data/exports/mindmaps/`
 
-**Reset database** (removes all registrations):
-
-```bash
-rm -f data/project_control_center.db
-python3 run.py
-```
-
-On next startup the app will:
-1. Import `registry.json` if it exists and the database is empty
-2. Otherwise seed bundled demo projects
+Full route list: [docs/routes.md](docs/routes.md)
 
 ---
 
-## Legacy files
+## Read-only limitations
 
-| Item | Status |
-|------|--------|
-| `registry.json` | Optional one-time import source (not deleted automatically) |
-| `legacy_node_mvp/` | Deprecated Node.js MVP — not used by Flask app |
+- Does not edit, delete, rename, or upload files in registered projects
+- Protected files (`.env`, keys, credentials) — metadata only, never previewed
+- Git write commands blocked in `git_service`
+- Exports written only under `data/exports/`
+- No authentication in MVP
+
+See [docs/security_notes.md](docs/security_notes.md).
+
+---
+
+## Mobile / LAN access
+
+The app binds to **`0.0.0.0:3030`** by default. You can open it from a phone on the same Wi‑Fi using your PC's IP address.
+
+**Warning:** no login — use only on trusted networks. See [docs/mobile_lan_access.md](docs/mobile_lan_access.md).
+
+---
+
+## Documentation
+
+| Doc | Description |
+|-----|-------------|
+| [docs/architecture.md](docs/architecture.md) | System design |
+| [docs/security_notes.md](docs/security_notes.md) | Security model |
+| [docs/routes.md](docs/routes.md) | HTTP route inventory |
+| [docs/local_ubuntu_setup.md](docs/local_ubuntu_setup.md) | Ubuntu install guide |
+| [docs/testing_checklist.md](docs/testing_checklist.md) | Manual QA checklist |
+| [docs/future_scope.md](docs/future_scope.md) | Planned post-MVP features |
 
 ---
 
 ## Tests
 
 ```bash
-python3 -m pytest -v
+make test
+make audit
 ```
 
 ---
 
-## Tech notes
+## Future features (not in MVP)
 
-- Protected files (`.env`, keys, lockfiles) are never displayed
-- Git remote URLs and secrets are masked in output
-- Default bind: `0.0.0.0:3030` — use only on trusted networks
+Scan cache, settings UI, authentication, AI summaries, Repomix/OpenGrok integrations, PlatformIO/MQTT/Modbus viewers, systemd unit, PWA improvements — see [docs/future_scope.md](docs/future_scope.md).
 
-See [docs/security_notes.md](docs/security_notes.md).
+---
+
+## Legacy
+
+| Item | Status |
+|------|--------|
+| `registry.json` | Optional one-time SQLite import |
+| `legacy_node_mvp/` | Deprecated Node.js MVP — **not** normal runtime |
